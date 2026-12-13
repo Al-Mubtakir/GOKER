@@ -1,0 +1,2861 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>قسم الذكاء الاصطناعي | جامعة الفرات الأوسط التقنية — بإشراف المطور بهاء الزينبي</title>
+    <!-- تحميل Tailwind CSS للتصميم العصري والتكيفي -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- تحميل خطوط عربية وإنكليزية احترافية -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Fira+Code:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- أيقونات FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        arabic: ['Cairo', 'sans-serif'],
+                        english: ['Inter', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#1e1b4b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Cairo', 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        /* تنسيق خاص للدمج الذكي (الترجمة فوق الكلام) */
+        .interlinear-word-box {
+            display: inline-block;
+            text-align: center;
+            margin: 4px 5px;
+            padding: 3px 7px;
+            border-radius: 10px;
+            background: rgba(99, 102, 241, 0.09);
+            border-bottom: 2px solid rgba(99, 102, 241, 0.35);
+            transition: all 0.2s ease;
+        }
+        .interlinear-word-box:hover {
+            background: rgba(99, 102, 241, 0.2);
+            transform: translateY(-2px);
+        }
+        .interlinear-ar {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #818cf8;
+            font-family: 'Cairo', sans-serif;
+        }
+        html:not(.dark) .interlinear-ar {
+            color: #4338ca;
+        }
+        .interlinear-en {
+            display: block;
+            font-size: 0.98rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            direction: ltr;
+        }
+
+        /* رسوم متحركة تفاعلية للمختبرات والدكتور بايت */
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.45); }
+            50% { box-shadow: 0 0 20px 5px rgba(99, 102, 241, 0.75); }
+        }
+        .active-stage {
+            animation: pulseGlow 1.5s infinite;
+            border-color: #6366f1 !important;
+            transform: translateY(-2px);
+        }
+
+        @keyframes floatMascot {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-5px) rotate(2deg); }
+        }
+        .dr-byte-float {
+            animation: floatMascot 3s ease-in-out infinite;
+        }
+
+        @keyframes flowDash {
+            to { stroke-dashoffset: -24; }
+        }
+        .animated-flowline {
+            stroke-dasharray: 6, 6;
+            animation: flowDash 0.8s linear infinite;
+        }
+
+        /* شريط تمرير أنيق */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.1);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.5);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(99, 102, 241, 0.8);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 min-h-screen flex flex-col">
+
+    <!-- ==================== نظام الإشعارات الذكي (Toast Notification) ==================== -->
+    <div id="toast-container" class="fixed top-4 left-4 right-4 sm:left-auto sm:right-6 sm:w-96 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== نافذة استرجاع ملف التحديث التلقائية عند الفتح ==================== -->
+    <div id="restore-prompt-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-[90] hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-indigo-500/30 rounded-3xl max-w-md w-full p-6 shadow-2xl transform transition-all">
+            <div class="w-16 h-16 rounded-2xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center text-3xl mx-auto mb-4">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+            </div>
+            <h3 class="text-xl font-extrabold text-center mb-2">تحديثات وملازم جديدة متوفرة!</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 text-center leading-relaxed mb-5">
+                مرحباً بك في منصة <strong>قسم الذكاء الاصطناعي — جامعة الفرات الأوسط التقنية</strong>. يمكنك استحضار أحدث ملف حفظ تم إرساله من المطور <strong>بهاء الزينبي</strong> أو المتابعة مباشرة بالمناهج المدمجة.
+            </p>
+            <div id="last-backup-info" class="bg-slate-100 dark:bg-slate-800/80 rounded-2xl p-3 mb-5 text-xs text-center text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                آخر تحديث محفوظ في المتصفح: <span id="last-saved-date" class="font-bold text-indigo-500">النسخة الأكاديمية الشاملة 2026</span>
+            </div>
+            <div class="flex flex-col gap-3">
+                <button onclick="triggerAutoRestorePicker()" class="w-full py-3.5 px-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold rounded-2xl shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 transition active:scale-95">
+                    <i class="fa-solid fa-folder-open"></i>
+                    <span>استحضار آخر ملف حفظ من الجهاز</span>
+                </button>
+                <button onclick="closeRestoreModal()" class="w-full py-3 px-4 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold rounded-2xl transition">
+                    المتابعة بالمناهج الحالية
+                </button>
+            </div>
+            <input type="file" id="backup-file-input" accept=".json,application/json" class="hidden" onchange="handleBackupFileSelected(event)">
+        </div>
+    </div>
+
+    <!-- ==================== بوابة الاشتراك وقفل الدخول (Subscription & Activation Gate) ==================== -->
+    <div id="activation-gate" class="fixed inset-0 bg-slate-950/95 backdrop-blur-xl z-[80] flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl my-auto relative overflow-hidden">
+            <div class="absolute -top-24 -right-24 w-48 h-48 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <!-- زر دخول المطور السريع + زر المعاينة الأكاديمية -->
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-6">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/10 text-indigo-500 border border-indigo-500/20">
+                    <i class="fa-solid fa-brain"></i> جامعة الفرات الأوسط التقنية • قسم الذكاء الاصطناعي
+                </span>
+                <div class="flex items-center gap-2">
+                    <button onclick="activateFreeAcademicPreview()" class="text-xs bg-emerald-500/15 text-emerald-500 hover:bg-emerald-600 hover:text-white font-bold flex items-center gap-1.5 py-1.5 px-3 rounded-xl border border-emerald-500/30 transition">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                        <span>دخول أكاديمي تجريبي (معاينة)</span>
+                    </button>
+                    <button onclick="openDevLoginModal()" class="text-xs text-slate-400 hover:text-indigo-400 flex items-center gap-1.5 py-1.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 transition" title="دخول المطور فقط">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>وضع المطور</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="text-center mb-6">
+                <h1 class="text-2xl sm:text-3xl font-black bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 bg-clip-text text-transparent mb-2">
+                    بوابة تفعيل الاشتراك الشهري
+                </h1>
+                <p class="text-sm text-slate-600 dark:text-slate-400">
+                    للوصول الكامل إلى جميع المقررات (الخوارزميات، C++، الأنظمة العددية، الذكاء الاصطناعي، أساسيات الحاسوب، والرياضيات) ومركز الاختبارات الشامل
+                </p>
+            </div>
+
+            <div id="gate-alert-box" class="hidden mb-6 p-4 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-500 text-sm font-bold text-center"></div>
+
+            <!-- تفاصيل الاشتراك وطريقة الدفع -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <div class="bg-slate-100 dark:bg-slate-800/60 rounded-2xl p-5 border border-slate-200 dark:border-slate-700/80 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-indigo-500">اشتراك موحد</span>
+                            <span class="px-2.5 py-0.5 rounded-lg bg-emerald-500/10 text-emerald-500 text-xs font-bold">30 يوماً كاملة</span>
+                        </div>
+                        <div class="text-3xl font-black text-slate-900 dark:text-white mb-1">
+                            5,000 <span class="text-sm font-bold text-slate-500">دينار عراقي</span>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">يُحسب شهر كامل (30 يوماً) من لحظة إدخال رمز التفعيل.</p>
+                    </div>
+                    <ul class="text-xs space-y-2 text-slate-600 dark:text-slate-300">
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check-circle text-emerald-500"></i> شرح أكاديمي مفصل لكل حرف باللغتين</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check-circle text-emerald-500"></i> محاكيات تفاعلية متحركة للتحويل الرقمي والبرمجة</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check-circle text-emerald-500"></i> مركز اختبارات شامل للتعاريف والمسائل</li>
+                    </ul>
+                </div>
+
+                <div class="bg-gradient-to-br from-indigo-950 to-slate-900 text-white rounded-2xl p-5 border border-indigo-500/30 shadow-lg flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold text-amber-400 flex items-center gap-1.5">
+                                <i class="fa-solid fa-credit-card"></i> الدفع عبر كي كارد (Qi Card)
+                            </span>
+                            <span class="text-[10px] bg-white/10 px-2 py-0.5 rounded">تحويل مباشر</span>
+                        </div>
+                        <p class="text-xs text-slate-300 mb-2">انسخ رقم البطاقة التالي للتحويل بدون أخطاء:</p>
+                        
+                        <div class="bg-black/40 border border-indigo-400/30 rounded-xl p-3 flex items-center justify-between gap-2 mb-3">
+                            <span id="display-qicard-number" class="font-english font-bold text-base sm:text-lg tracking-wider text-amber-300 select-all" dir="ltr">
+                                5213 7204 5297 3527
+                            </span>
+                            <button onclick="copyQiCardNumber()" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 transition active:scale-95 shrink-0">
+                                <i class="fa-regular fa-copy"></i>
+                                <span>نسخ</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-500/10 border border-amber-500/20 rounded-xl p-2.5 text-[11px] text-amber-200 leading-relaxed">
+                        <i class="fa-solid fa-camera ml-1 text-amber-400"></i>
+                        <strong>مهم جداً:</strong> بعد التحويل، قم بتصوير وصل التحويل وأرسله مع <strong>اسمك الثلاثي</strong> للمطور لاستلام رمز التفعيل.
+                    </div>
+                </div>
+            </div>
+
+            <!-- نموذج إدخال رمز التفعيل -->
+            <div class="bg-slate-100 dark:bg-slate-800/50 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 mb-6">
+                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">أدخل الاسم الثلاثي ورمز التفعيل المكون من المطور:</label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                    <input type="text" id="student-fullname-input" placeholder="الاسم الثلاثي للطالب..." class="w-full px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:border-indigo-500">
+                    <input type="text" id="activation-code-input" placeholder="رمز التفعيل (مثال: AI-BAHA-1001)" dir="ltr" class="w-full px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm font-english font-bold uppercase text-center tracking-widest focus:outline-none focus:border-indigo-500">
+                </div>
+                <button onclick="activateSubscription()" class="w-full py-3.5 px-6 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-extrabold rounded-xl shadow-lg shadow-indigo-600/30 transition active:scale-98 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-key"></i>
+                    <span>تفعيل الاشتراك وفتح المنصة (لمدة 30 يوماً)</span>
+                </button>
+            </div>
+
+            <!-- روابط التواصل السريعة مع المطور لإرسال الوصل -->
+            <div class="text-center">
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">أرسل صورة وصل التحويل واسمك الثلاثي للمطور <strong>بهاء الزينبي</strong> عبر:</p>
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                    <a href="https://wa.me/9647855611301" target="_blank" class="px-3.5 py-2 rounded-xl bg-emerald-600/15 text-emerald-500 hover:bg-emerald-600 hover:text-white text-xs font-bold transition flex items-center gap-1.5">
+                        <i class="fa-brands fa-whatsapp text-base"></i> واتساب (07855611301)
+                    </a>
+                    <a href="https://t.me/Samoi2002" target="_blank" class="px-3.5 py-2 rounded-xl bg-sky-500/15 text-sky-500 hover:bg-sky-500 hover:text-white text-xs font-bold transition flex items-center gap-1.5">
+                        <i class="fa-brands fa-telegram text-base"></i> تليجرام (@Samoi2002)
+                    </a>
+                    <a href="https://instagram.com/samoi2002" target="_blank" class="px-3.5 py-2 rounded-xl bg-pink-500/15 text-pink-500 hover:bg-pink-500 hover:text-white text-xs font-bold transition flex items-center gap-1.5">
+                        <i class="fa-brands fa-instagram text-base"></i> انستغرام (samoi2002)
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== نافذة تسجيل دخول المطور ==================== -->
+    <div id="dev-login-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-[95] hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-extrabold flex items-center gap-2 text-indigo-500">
+                    <i class="fa-solid fa-user-shield"></i> دخول المطور الحصري
+                </h3>
+                <button onclick="closeDevLoginModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-red-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">هذه المنطقة مخصصة للمطور <strong>بهاء الزينبي</strong> فقط لإدارة الرموز وحظر المستخدمين وإضافة الملازم.</p>
+            <input type="password" id="dev-password-input" placeholder="أدخل كلمة مرور المطور..." dir="ltr" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-english mb-4 focus:outline-none focus:border-indigo-500" onkeydown="if(event.key==='Enter') verifyDevPassword()">
+            <button onclick="verifyDevPassword()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl transition">
+                فتح لوحة تحكم المطور
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== لوحة تحكم المطور الشاملة (Developer Dashboard Modal) ==================== -->
+    <div id="dev-dashboard-modal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-lg z-[95] hidden items-center justify-center p-2 sm:p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 border border-indigo-500/30 rounded-3xl max-w-5xl w-full p-4 sm:p-6 shadow-2xl my-auto max-h-[92vh] flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-terminal"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-black">لوحة تحكم المطور - بهاء الزينبي</h2>
+                        <p class="text-xs text-slate-500">إدارة الرموز الـ 80، الحظر، الكي كارد، وتحديثات الذكاء الاصطناعي</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="exportFullBackupFile()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-emerald-600/20">
+                        <i class="fa-solid fa-download"></i> تصدير ملف التحديث للطلاب
+                    </button>
+                    <button onclick="closeDevDashboard()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-red-500 flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- تبويبات لوحة المطور -->
+            <div class="flex flex-wrap gap-2 py-3 border-b border-slate-200 dark:border-slate-800">
+                <button onclick="switchDevTab('codes')" id="dev-tab-btn-codes" class="dev-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">
+                    <i class="fa-solid fa-key ml-1"></i> رموز التفعيل (80 كود)
+                </button>
+                <button onclick="switchDevTab('users')" id="dev-tab-btn-users" class="dev-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    <i class="fa-solid fa-users-slash ml-1"></i> إدارة المستخدمين والحظر
+                </button>
+                <button onclick="switchDevTab('ai-inject')" id="dev-tab-btn-ai-inject" class="dev-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    <i class="fa-solid fa-robot ml-1"></i> إضافة أكواد Gemini (الملازم)
+                </button>
+                <button onclick="switchDevTab('settings')" id="dev-tab-btn-settings" class="dev-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    <i class="fa-solid fa-credit-card ml-1"></i> إعدادات الكي كارد
+                </button>
+            </div>
+
+            <!-- محتوى تبويبات المطور -->
+            <div class="overflow-y-auto flex-1 py-4 pr-1">
+                <div id="dev-tab-codes" class="dev-tab-content space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-100 dark:bg-slate-800/60 p-3 rounded-2xl">
+                        <div class="text-xs font-bold">
+                            إجمالي الرموز: <span id="stat-total-codes" class="text-indigo-500">80</span> | 
+                            المتاحة: <span id="stat-avail-codes" class="text-emerald-500">80</span> | 
+                            المستخدمة/المنتهية: <span id="stat-used-codes" class="text-amber-500">0</span>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="copyAllAvailableCodes()" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-500">
+                                <i class="fa-regular fa-copy ml-1"></i> نسخ كل الرموز المتاحة
+                            </button>
+                            <button onclick="generateExtraCodes(20)" class="px-3 py-1.5 rounded-lg bg-purple-600 text-white text-xs font-bold hover:bg-purple-500">
+                                + توليد 20 رمز إضافي
+                            </button>
+                        </div>
+                    </div>
+                    <div id="dev-codes-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5"></div>
+                </div>
+
+                <div id="dev-tab-users" class="dev-tab-content hidden space-y-4">
+                    <div class="bg-amber-500/10 border border-amber-500/20 rounded-2xl p-3 text-xs text-amber-600 dark:text-amber-300">
+                        <i class="fa-solid fa-circle-info ml-1"></i>
+                        يمكنك هنا حظر أي رمز أو مستخدم فوراً. عند تصدير ملف التحديث وإرساله، سيتم تطبيق الحظر تلقائياً على جهاز المستخدم المحظور.
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="text" id="manual-ban-code-input" placeholder="أدخل الرمز المراد حظره فوراً (مثال: AI-BAHA-1001)..." dir="ltr" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-english uppercase">
+                        <button onclick="banCodeManually()" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold">
+                            حظر الرمز فوراً
+                        </button>
+                    </div>
+                    <div id="dev-active-users-list" class="space-y-2"></div>
+                </div>
+
+                <div id="dev-tab-ai-inject" class="dev-tab-content hidden space-y-4">
+                    <div class="bg-indigo-500/10 border border-indigo-500/20 rounded-2xl p-4 text-xs leading-relaxed">
+                        <h4 class="font-bold text-indigo-500 text-sm mb-1"><i class="fa-solid fa-wand-magic-sparkles ml-1"></i> كيفية إضافة ملازم جديدة عبر الذكاء الاصطناعي:</h4>
+                        <p class="text-slate-600 dark:text-slate-300">
+                            1. ارفع ملف الملزمة (PDF) إلى Gemini واطلب منه توليد كود JSON للمحاضرة.<br>
+                            2. الصق الكود هنا واضغط <strong>"دمج المادة في الموقع"</strong>، أو الصقه مباشرة في نهاية الكود المصدري داخل مصفوفة <code>LECTURES_DATABASE</code>.<br>
+                            3. اضغط على زر <strong>"تصدير ملف التحديث للطلاب"</strong> في الأعلى وأرسل الملف للطلاب عبر التليجرام أو الواتساب.
+                        </p>
+                    </div>
+                    <textarea id="gemini-json-input" rows="8" dir="ltr" placeholder='الصق كود JSON الخاص بالملزمة الجديدة هنا...' class="w-full p-4 rounded-2xl bg-slate-950 text-emerald-400 font-english text-xs border border-slate-700 focus:outline-none focus:border-indigo-500"></textarea>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="injectGeminiLectureData()" class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-2">
+                            <i class="fa-solid fa-plus-circle"></i> دمج المادة في قاعدة البيانات الآن
+                        </button>
+                        <button onclick="loadSampleGeminiTemplate()" class="px-4 py-3 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold hover:bg-slate-300 dark:hover:bg-slate-700">
+                            عرض قالب JSON جاهز للنسخ
+                        </button>
+                    </div>
+                </div>
+
+                <div id="dev-tab-settings" class="dev-tab-content hidden space-y-4">
+                    <div class="max-w-md space-y-3">
+                        <label class="block text-xs font-bold">رقم بطاقة الكي كارد (Qi Card) لاستلام الاشتراكات:</label>
+                        <input type="text" id="dev-qicard-input" dir="ltr" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-english font-bold text-base">
+                        <button onclick="saveQiCardSetting()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">
+                            حفظ رقم البطاقة الجديد
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== الشريط العلوي الرئيسي (Header & Navigation) ==================== -->
+    <header class="sticky top-0 z-40 bg-white/85 dark:bg-slate-950/85 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                
+                <!-- الشعار والعنوان -->
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white flex items-center justify-center text-xl shadow-lg shadow-indigo-500/20">
+                        <i class="fa-solid fa-microchip"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-lg font-black tracking-tight flex items-center gap-2">
+                            <span>قسم الذكاء الاصطناعي</span>
+                            <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] rounded-md bg-indigo-500/10 text-indigo-500 border border-indigo-500/20">جامعة الفرات الأوسط التقنية</span>
+                        </h1>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">بإشراف المطور: <strong class="text-indigo-500">بهاء الزينبي</strong> • 6 مقررات أكاديمية + مركز الاختبارات</p>
+                    </div>
+                </div>
+
+                <!-- محول اللغات الثلاثي الذكي (عربي / إنكليزي / مدمج فوق الكلام) -->
+                <div class="flex items-center bg-slate-100 dark:bg-slate-900 p-1 rounded-2xl border border-slate-200 dark:border-slate-800 order-3 lg:order-2 w-full lg:w-auto justify-center">
+                    <button onclick="setLanguageMode('ar')" id="lang-btn-ar" class="lang-switch-btn flex-1 lg:flex-initial px-3 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
+                        <span>العربية فقط</span>
+                    </button>
+                    <button onclick="setLanguageMode('en')" id="lang-btn-en" class="lang-switch-btn flex-1 lg:flex-initial px-3 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 font-english">
+                        <span>English Only</span>
+                    </button>
+                    <button onclick="setLanguageMode('dual')" id="lang-btn-dual" class="lang-switch-btn flex-1 lg:flex-initial px-3 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 bg-indigo-600 text-white shadow-md">
+                        <i class="fa-solid fa-layer-group"></i>
+                        <span>الدمج الذكي (فوق الكلام)</span>
+                    </button>
+                </div>
+
+                <!-- أدوات التحكم والاختبارات والحفظ والوضع الليلي -->
+                <div class="flex items-center gap-2 order-2 lg:order-3">
+                    <!-- زر الانتقال السريع لمركز الاختبارات -->
+                    <button onclick="openExamCenterView()" id="top-exam-btn" class="px-3 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-xs shadow-md flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                        <span>مركز الاختبارات</span>
+                    </button>
+
+                    <!-- عداد الأيام المتبقية للاشتراك -->
+                    <div id="subscription-badge" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 text-xs font-bold" title="مدة الاشتراك المتبقية">
+                        <i class="fa-regular fa-clock"></i>
+                        <span id="days-remaining-text">30 يوم</span>
+                    </div>
+
+                    <!-- زر استرداد / حفظ التحديثات -->
+                    <button onclick="openRestoreModal()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-indigo-500/10 text-slate-600 dark:text-slate-300 hover:text-indigo-500 border border-slate-200 dark:border-slate-800 transition" title="استحضار ملف تحديث من الجهاز">
+                        <i class="fa-solid fa-folder-open"></i>
+                    </button>
+                    <button onclick="exportFullBackupFile()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-emerald-500/10 text-slate-600 dark:text-slate-300 hover:text-emerald-500 border border-slate-200 dark:border-slate-800 transition" title="حفظ نسخة احتياطية في التحميلات">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                    </button>
+
+                    <!-- زر تبديل الوضع الليلي/النهاري -->
+                    <button onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-amber-500/10 text-slate-600 dark:text-slate-300 hover:text-amber-500 border border-slate-200 dark:border-slate-800 transition" title="تبديل المظهر">
+                        <i id="theme-icon" class="fa-solid fa-sun"></i>
+                    </button>
+
+                    <!-- زر وضع المطور -->
+                    <button onclick="openDevLoginModal()" class="p-2.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-600 text-indigo-500 hover:text-white border border-indigo-500/20 transition" title="وضع المطور">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== المحتوى الرئيسي للمنصة ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+        
+        <!-- شريط البحث الذكي مع تصحيح الأخطاء الإملائية وتوقع الكلمات -->
+        <section class="mb-8">
+            <div class="relative max-w-3xl mx-auto">
+                <div class="relative flex items-center">
+                    <i class="fa-solid fa-magnifying-glass absolute right-4 text-slate-400 text-lg"></i>
+                    <input type="text" id="smart-search-input" oninput="handleSmartSearch(this.value)" placeholder="ابحث عن موضوع، مصطلح علمي، التحويل الرقمي، C++، الخوارزميات، أو رقم صفحة..." class="w-full pr-12 pl-12 py-4 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 focus:border-indigo-500 text-sm sm:text-base shadow-lg shadow-slate-200/40 dark:shadow-none focus:outline-none transition">
+                    <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute left-4 w-7 h-7 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-500 hover:text-red-500 items-center justify-center text-xs">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- صندوق توقعات البحث الذكية عند الخطأ الإملائي -->
+                <div id="search-suggestions-box" class="hidden mt-2 p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-xs flex flex-wrap items-center gap-2">
+                    <span class="font-bold text-indigo-500"><i class="fa-solid fa-wand-magic-sparkles ml-1"></i> هل تقصد:</span>
+                    <div id="search-suggestions-list" class="flex flex-wrap gap-1.5"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- تخطيط الشبكة: القائمة الجانبية للمواد والمواضيع + منطقة الشرح التفصيلي / الاختبارات -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- القائمة الجانبية: فهرس المواد والملازم مرتبة -->
+            <aside class="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-sm lg:sticky lg:top-24">
+                <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
+                    <h2 class="font-extrabold text-base flex items-center gap-2">
+                        <i class="fa-solid fa-book-open text-indigo-500"></i>
+                        <span>فهرس المقررات والملازم</span>
+                    </h2>
+                    <span id="lectures-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-500/10 text-indigo-500">0 مواد</span>
+                </div>
+
+                <!-- قائمة المواد -->
+                <div id="sidebar-subjects-list" class="space-y-3 max-h-[60vh] overflow-y-auto pr-1"></div>
+
+                <!-- بطاقة الانتقال لقسم الاختبارات الشامل في أسفل القائمة الجانبية -->
+                <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800">
+                    <button onclick="openExamCenterView()" class="w-full p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/20 to-orange-500/20 hover:from-amber-500/30 hover:to-orange-500/30 border border-amber-500/40 text-amber-600 dark:text-amber-300 font-extrabold text-xs flex items-center justify-between transition">
+                        <span class="flex items-center gap-2">
+                            <i class="fa-solid fa-trophy text-base text-amber-500"></i>
+                            <span>قسم الاختبارات الشامل (التعاريف والمسائل)</span>
+                        </span>
+                        <span class="px-2 py-0.5 rounded-lg bg-amber-500 text-slate-950 text-[10px]">ابدأ الآن</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- منطقة عرض الشرح التفصيلي الشامل أو مركز الاختبارات -->
+            <section class="lg:col-span-8 space-y-6" id="lecture-content-area"></section>
+
+        </div>
+    </main>
+
+    <!-- ==================== تذييل الصفحة وحقوق المطور بهاء الزينبي ==================== -->
+    <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 mt-12 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="text-center md:text-right">
+                    <div class="flex items-center justify-center md:justify-start gap-2 mb-1">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <h3 class="font-black text-base">قسم الذكاء الاصطناعي — جامعة الفرات الأوسط التقنية</h3>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">
+                        جميع الحقوق محفوظة للمطور <strong class="text-indigo-500 text-sm">بهاء الزينبي</strong> &copy; 2026
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center gap-2.5">
+                    <a href="tel:07887402135" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-xs font-bold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-phone text-indigo-500"></i>
+                        <span dir="ltr">07887402135</span>
+                    </a>
+                    <a href="https://wa.me/9647855611301" target="_blank" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-600 hover:text-white text-xs font-bold transition flex items-center gap-1.5">
+                        <i class="fa-brands fa-whatsapp text-emerald-500 text-sm"></i>
+                        <span dir="ltr">07855611301</span>
+                    </a>
+                    <a href="https://t.me/Samoi2002" target="_blank" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-sky-500 hover:text-white text-xs font-bold transition flex items-center gap-1.5">
+                        <i class="fa-brands fa-telegram text-sky-500 text-sm"></i>
+                        <span dir="ltr">@Samoi2002</span>
+                    </a>
+                    <a href="https://instagram.com/samoi2002" target="_blank" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-pink-600 hover:text-white text-xs font-bold transition flex items-center gap-1.5">
+                        <i class="fa-brands fa-instagram text-pink-500 text-sm"></i>
+                        <span dir="ltr">samoi2002</span>
+                    </a>
+                    <a href="https://www.tiktok.com/@moon.store361" target="_blank" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-700 hover:text-white text-xs font-bold transition flex items-center gap-1.5">
+                        <i class="fa-brands fa-tiktok text-sm"></i>
+                        <span dir="ltr">@moon.store361</span>
+                    </a>
+                    <a href="https://www.facebook.com/share/1FkbuW8Dpe/" target="_blank" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-blue-600 hover:text-white text-xs font-bold transition flex items-center gap-1.5">
+                        <i class="fa-brands fa-facebook text-blue-500 text-sm"></i>
+                        <span>فيسبوك</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================================================================================= -->
+    <!--                                   المنطق البرمجي للمنصة                                   -->
+    <!-- ========================================================================================= -->
+    <script>
+        // ==================== 1. الثوابت وإعدادات النظام ====================
+        const DEV_PASSWORD_HASH = "20022003hudapaha078090";
+        const STORAGE_KEY_SYSTEM = "ai_dept_baha_system_v2_merged";
+        const STORAGE_KEY_SESSION = "ai_dept_baha_user_session_v2";
+        const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+
+        // قائمة الـ 80 رمز تفعيل الفريدة (صالحة للاستخدام مرة واحدة لمدة 30 يوماً)
+        const INITIAL_80_CODES = Array.from({ length: 80 }, (_, i) => `AI-BAHA-${1001 + i}`);
+
+        // حالة التطبيق العامة
+        let appState = {
+            currentLang: 'dual', // 'ar' | 'en' | 'dual'
+            viewMode: 'lecture', // 'lecture' | 'exams'
+            selectedSubjectId: null,
+            selectedTopicIndex: 0,
+            selectedExamCategory: 'all',
+            selectedExamType: 'all', // 'all' | 'definitions' | 'math_code'
+            examUserAnswers: {},
+            searchQuery: '',
+            isDevAuthenticated: false,
+            systemData: {
+                qiCardNumber: "5213 7204 5297 3527",
+                lastUpdated: new Date().toISOString(),
+                codesRegistry: {},
+                lectures: []
+            }
+        };
+
+        // ==================== 2. التهيئة عند تحميل الصفحة ====================
+        window.addEventListener('DOMContentLoaded', () => {
+            initSystemData();
+            checkUserSubscriptionStatus();
+            renderSidebar();
+            selectFirstAvailableLecture();
+            updateQiCardDisplay();
+        });
+
+        function initSystemData() {
+            const saved = localStorage.getItem(STORAGE_KEY_SYSTEM);
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    appState.systemData = parsed;
+                } catch (e) {
+                    console.error("Error parsing saved system data:", e);
+                }
+            }
+
+            INITIAL_80_CODES.forEach(code => {
+                if (!appState.systemData.codesRegistry[code]) {
+                    appState.systemData.codesRegistry[code] = {
+                        status: 'available',
+                        userName: '',
+                        activatedAt: null,
+                        expiresAt: null
+                    };
+                }
+            });
+
+            // دمج كافة المقررات المدمجة في نهاية الكود (LECTURES_DATABASE)
+            if (typeof LECTURES_DATABASE !== 'undefined' && Array.isArray(LECTURES_DATABASE)) {
+                LECTURES_DATABASE.forEach(codeLecture => {
+                    const existingIdx = appState.systemData.lectures.findIndex(l => l.id === codeLecture.id);
+                    if (existingIdx === -1) {
+                        appState.systemData.lectures.push(codeLecture);
+                    } else {
+                        // تحديث المادة المدمجة بأحدث نسخة
+                        appState.systemData.lectures[existingIdx] = codeLecture;
+                    }
+                });
+            }
+
+            saveSystemData();
+        }
+
+        function saveSystemData() {
+            appState.systemData.lastUpdated = new Date().toISOString();
+            localStorage.setItem(STORAGE_KEY_SYSTEM, JSON.stringify(appState.systemData));
+            const dateEl = document.getElementById('last-saved-date');
+            if (dateEl) {
+                dateEl.textContent = new Date(appState.systemData.lastUpdated).toLocaleString('ar-IQ');
+            }
+        }
+
+        // ==================== 3. نظام الاشتراك والتحقق من الصلاحية والحظر ====================
+        function activateFreeAcademicPreview() {
+            const now = Date.now();
+            const expiresAt = now + THIRTY_DAYS_MS;
+            localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify({
+                code: "PREVIEW-ATU-AI",
+                userName: "طالب قسم الذكاء الاصطناعي",
+                activatedAt: now,
+                expiresAt: expiresAt,
+                isPreview: true
+            }));
+            checkUserSubscriptionStatus();
+            showToast("أهلاً بك في المعاينة الأكاديمية الشاملة لجميع المحاضرات والاختبارات!", "success");
+        }
+
+        function checkUserSubscriptionStatus() {
+            if (appState.isDevAuthenticated) {
+                document.getElementById('activation-gate').classList.add('hidden');
+                return true;
+            }
+
+            const sessionRaw = localStorage.getItem(STORAGE_KEY_SESSION);
+            const gate = document.getElementById('activation-gate');
+            const alertBox = document.getElementById('gate-alert-box');
+            const subBadge = document.getElementById('subscription-badge');
+
+            if (!sessionRaw) {
+                gate.classList.remove('hidden');
+                subBadge.classList.add('hidden');
+                return false;
+            }
+
+            try {
+                const session = JSON.parse(sessionRaw);
+                if (session.isPreview) {
+                    document.getElementById('days-remaining-text').textContent = `معاينة أكاديمية`;
+                    subBadge.classList.remove('hidden');
+                    gate.classList.add('hidden');
+                    return true;
+                }
+
+                const codeRecord = appState.systemData.codesRegistry[session.code];
+                if (!codeRecord || codeRecord.status === 'banned') {
+                    localStorage.removeItem(STORAGE_KEY_SESSION);
+                    alertBox.textContent = "تم حظر هذا الحساب أو إيقاف رمز التفعيل من قبل إدارة المنصة. تواصل مع المطور بهاء الزينبي.";
+                    alertBox.classList.remove('hidden');
+                    gate.classList.remove('hidden');
+                    return false;
+                }
+
+                const now = Date.now();
+                if (now >= session.expiresAt) {
+                    codeRecord.status = 'expired';
+                    saveSystemData();
+                    localStorage.removeItem(STORAGE_KEY_SESSION);
+                    alertBox.textContent = "انتهت مدة اشتراكك الشهري (30 يوماً). يرجى تجديد الاشتراك للحصول على رمز جديد.";
+                    alertBox.classList.remove('hidden');
+                    gate.classList.remove('hidden');
+                    return false;
+                }
+
+                const remainingDays = Math.ceil((session.expiresAt - now) / (1000 * 60 * 60 * 24));
+                document.getElementById('days-remaining-text').textContent = `متبقي ${remainingDays} يوم`;
+                subBadge.classList.remove('hidden');
+                gate.classList.add('hidden');
+                return true;
+            } catch (e) {
+                localStorage.removeItem(STORAGE_KEY_SESSION);
+                gate.classList.remove('hidden');
+                return false;
+            }
+        }
+
+        function activateSubscription() {
+            const nameInput = document.getElementById('student-fullname-input').value.trim();
+            const codeInput = document.getElementById('activation-code-input').value.trim().toUpperCase();
+            const alertBox = document.getElementById('gate-alert-box');
+
+            if (nameInput.split(' ').length < 2) {
+                showToast("يرجى كتابة اسمك الثلاثي الكامل بشكل صحيح.", "error");
+                return;
+            }
+
+            if (!codeInput) {
+                showToast("يرجى إدخال رمز التفعيل المستلم من المطور.", "error");
+                return;
+            }
+
+            const record = appState.systemData.codesRegistry[codeInput];
+            if (!record) {
+                alertBox.textContent = "رمز التفعيل غير صحيح! تأكد من كتابته كما أرسله لك المطور.";
+                alertBox.classList.remove('hidden');
+                return;
+            }
+
+            if (record.status === 'banned') {
+                alertBox.textContent = "هذا الرمز محظور من قبل المطور ولا يمكن استخدامه.";
+                alertBox.classList.remove('hidden');
+                return;
+            }
+
+            if (record.status === 'used' || record.status === 'expired') {
+                alertBox.textContent = "عذراً! هذا الرمز مستخدم مسبقاً أو منتهي الصلاحية.";
+                alertBox.classList.remove('hidden');
+                return;
+            }
+
+            const now = Date.now();
+            const expiresAt = now + THIRTY_DAYS_MS;
+
+            record.status = 'used';
+            record.userName = nameInput;
+            record.activatedAt = now;
+            record.expiresAt = expiresAt;
+            saveSystemData();
+
+            localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify({
+                code: codeInput,
+                userName: nameInput,
+                activatedAt: now,
+                expiresAt: expiresAt
+            }));
+
+            alertBox.classList.add('hidden');
+            checkUserSubscriptionStatus();
+            showToast(`أهلاً بك يا ${nameInput}! تم تفعيل اشتراكك بنجاح لمدة 30 يوماً.`, "success");
+        }
+
+        function copyQiCardNumber() {
+            const cardNum = appState.systemData.qiCardNumber.replace(/\s+/g, '');
+            const tempInput = document.createElement('input');
+            tempInput.value = cardNum;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast(`تم نسخ رقم بطاقة الكي كارد (${cardNum}) بنجاح!`, "success");
+        }
+
+        function updateQiCardDisplay() {
+            const el = document.getElementById('display-qicard-number');
+            const devInput = document.getElementById('dev-qicard-input');
+            if (el) el.textContent = appState.systemData.qiCardNumber;
+            if (devInput) devInput.value = appState.systemData.qiCardNumber;
+        }
+
+        // ==================== 4. نظام اللغات الثلاثي (عربي / إنكليزي / دمج فوق الكلام) ====================
+        function setLanguageMode(mode) {
+            appState.currentLang = mode;
+            document.querySelectorAll('.lang-switch-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-md');
+                btn.classList.add('text-slate-600', 'dark:text-slate-300');
+            });
+            const activeBtn = document.getElementById(`lang-btn-${mode}`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-md');
+                activeBtn.classList.remove('text-slate-600', 'dark:text-slate-300');
+            }
+
+            if (appState.viewMode === 'exams') {
+                renderExamCenter();
+            } else {
+                renderCurrentLecture();
+            }
+        }
+
+        function renderInterlinearBlock(paragraph) {
+            if (paragraph.interlinear && Array.isArray(paragraph.interlinear) && paragraph.interlinear.length > 0) {
+                const wordsHtml = paragraph.interlinear.map(pair => `
+                    <span class="interlinear-word-box">
+                        <span class="interlinear-ar">${pair.ar}</span>
+                        <span class="interlinear-en">${pair.en}</span>
+                    </span>
+                `).join('');
+                return `
+                    <div class="space-y-3">
+                        <div class="leading-loose py-2 flex flex-wrap items-end justify-start bg-slate-50 dark:bg-slate-800/40 p-3 rounded-2xl border border-indigo-500/15" dir="ltr">${wordsHtml}</div>
+                        <div class="p-3.5 rounded-2xl bg-indigo-500/5 border-r-4 border-indigo-500 text-xs sm:text-sm font-bold text-indigo-700 dark:text-indigo-300 leading-relaxed" dir="rtl">
+                            <span class="text-[11px] uppercase text-slate-400 block mb-1">المعنى الأكاديمي الكامل للفقرة:</span>
+                            ${paragraph.ar}
+                        </div>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="p-4 rounded-2xl bg-indigo-500/5 border border-indigo-500/20 space-y-2.5">
+                    <p class="text-sm sm:text-base font-bold text-indigo-600 dark:text-indigo-300 leading-relaxed" dir="rtl">${paragraph.ar}</p>
+                    <p class="text-sm sm:text-base font-english font-semibold text-slate-800 dark:text-slate-100 leading-relaxed pt-2 border-t border-indigo-500/15" dir="ltr">${paragraph.en}</p>
+                </div>
+            `;
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function copyRawCode(btn, codeB64) {
+            const codeText = decodeURIComponent(escape(atob(codeB64)));
+            const ta = document.createElement('textarea');
+            ta.value = codeText;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast("تم نسخ الكود البرمجي بنجاح! | Code Copied!", "success");
+        }
+
+        // ==================== 5. عرض المواد والملازم والشرح التفصيلي والمحاكيات ====================
+        function renderSidebar(filteredLectures = null) {
+            const listContainer = document.getElementById('sidebar-subjects-list');
+            const countBadge = document.getElementById('lectures-count-badge');
+            const lectures = filteredLectures || appState.systemData.lectures;
+
+            countBadge.textContent = `${lectures.length} مقررات`;
+
+            if (lectures.length === 0) {
+                listContainer.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">لا توجد مواد مطابقة للبحث حالياً.</div>`;
+                return;
+            }
+
+            listContainer.innerHTML = lectures.map(subject => {
+                const isSelectedSubject = appState.viewMode === 'lecture' && subject.id === appState.selectedSubjectId;
+                return `
+                    <div class="border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden transition ${isSelectedSubject ? 'ring-2 ring-indigo-500/50 bg-indigo-500/5' : 'bg-slate-50/50 dark:bg-slate-800/30'}">
+                        <button onclick="selectSubject('${subject.id}')" class="w-full p-3.5 text-right flex items-center justify-between gap-2 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
+                            <div>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-500/10 text-purple-500 mb-1 inline-block">${subject.stage || 'المرحلة الأولى'}</span>
+                                <h3 class="font-extrabold text-sm text-slate-900 dark:text-white">${subject.subjectNameAr}</h3>
+                                <p class="text-[11px] font-english text-slate-500" dir="ltr">${subject.subjectNameEn}</p>
+                            </div>
+                            <i class="fa-solid fa-chevron-${isSelectedSubject ? 'up text-indigo-500' : 'down text-slate-400'} text-xs"></i>
+                        </button>
+                        
+                        <div class="${isSelectedSubject ? 'block' : 'hidden'} border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-2 space-y-1">
+                            ${subject.topics.map((topic, idx) => {
+                                const isTopicActive = isSelectedSubject && appState.selectedTopicIndex === idx;
+                                return `
+                                    <button onclick="selectTopic('${subject.id}', ${idx})" class="w-full p-2.5 rounded-xl text-right text-xs transition flex items-start justify-between gap-2 ${isTopicActive ? 'bg-indigo-600 text-white font-bold shadow-sm' : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'}">
+                                        <span class="flex-1 leading-snug">${idx + 1}. ${topic.titleAr}</span>
+                                        <span class="text-[10px] px-1.5 py-0.5 rounded ${isTopicActive ? 'bg-white/20 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400'} shrink-0">${topic.pages}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectFirstAvailableLecture() {
+            if (appState.systemData.lectures.length > 0) {
+                appState.viewMode = 'lecture';
+                appState.selectedSubjectId = appState.systemData.lectures[0].id;
+                appState.selectedTopicIndex = 0;
+                renderSidebar();
+                renderCurrentLecture();
+            }
+        }
+
+        function selectSubject(subjectId) {
+            appState.viewMode = 'lecture';
+            appState.selectedSubjectId = subjectId;
+            appState.selectedTopicIndex = 0;
+            renderSidebar();
+            renderCurrentLecture();
+        }
+
+        function selectTopic(subjectId, topicIndex) {
+            appState.viewMode = 'lecture';
+            appState.selectedSubjectId = subjectId;
+            appState.selectedTopicIndex = topicIndex;
+            renderSidebar();
+            renderCurrentLecture();
+            if (window.innerWidth < 1024) {
+                document.getElementById('lecture-content-area').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function renderCurrentLecture() {
+            const container = document.getElementById('lecture-content-area');
+            const subject = appState.systemData.lectures.find(s => s.id === appState.selectedSubjectId);
+
+            if (!subject || !subject.topics[appState.selectedTopicIndex]) {
+                container.innerHTML = `<div class="p-10 text-center bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">اختر مادة من القائمة لعرض الشرح التفصيلي.</div>`;
+                return;
+            }
+
+            const topic = subject.topics[appState.selectedTopicIndex];
+            const lang = appState.currentLang;
+
+            container.innerHTML = `
+                <!-- بطاقة رأس الموضوع ومعلومات الملزمة والمحاضر -->
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-7 shadow-sm relative overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-3 py-1 rounded-xl bg-indigo-500/10 text-indigo-500 text-xs font-bold flex items-center gap-1.5">
+                                <i class="fa-solid fa-chalkboard-user"></i>
+                                <span>${topic.sourceFile}</span>
+                            </span>
+                            <span class="px-3 py-1 rounded-xl bg-amber-500/10 text-amber-500 text-xs font-bold flex items-center gap-1.5">
+                                <i class="fa-solid fa-bookmark"></i>
+                                <span>${topic.pages}</span>
+                            </span>
+                        </div>
+                        <span class="text-xs text-slate-400">المحاضرة ${appState.selectedTopicIndex + 1} من ${subject.topics.length}</span>
+                    </div>
+
+                    <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mb-1">${topic.titleAr}</h2>
+                    <h3 class="text-base sm:text-lg font-english font-bold text-indigo-500 mb-4" dir="ltr">${topic.titleEn}</h3>
+                    
+                    <div class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800/70 border-r-4 border-indigo-500 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                        <strong><i class="fa-solid fa-lightbulb text-amber-500 ml-1"></i> الملخص الأكاديمي للمحاضرة:</strong> ${topic.summaryAr}
+                    </div>
+                </div>
+
+                <!-- فقرات الشرح التفصيلي الشامل -->
+                <div class="space-y-5">
+                    ${topic.sections.map((sec, sIdx) => `
+                        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-7 shadow-sm transition hover:border-indigo-500/40 space-y-4">
+                            <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0">${sIdx + 1}</span>
+                                    <div>
+                                        <h4 class="font-extrabold text-base text-slate-900 dark:text-white">${sec.headingAr}</h4>
+                                        <p class="text-xs font-english text-slate-500" dir="ltr">${sec.headingEn}</p>
+                                    </div>
+                                </div>
+                                <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500">${sec.page}</span>
+                            </div>
+
+                            <!-- عرض النص حسب وضع اللغة المختار -->
+                            <div class="space-y-4">
+                                ${lang === 'ar' ? `
+                                    <p class="text-sm sm:text-base leading-loose text-slate-800 dark:text-slate-200">${sec.ar}</p>
+                                ` : ''}
+
+                                ${lang === 'en' ? `
+                                    <p class="text-sm sm:text-base font-english leading-loose text-slate-800 dark:text-slate-200" dir="ltr">${sec.en}</p>
+                                ` : ''}
+
+                                ${lang === 'dual' ? renderInterlinearBlock(sec) : ''}
+
+                                <!-- جدول مقارنة أو خطوات رياضية إن وجدت -->
+                                ${sec.mathMethodsHtml ? sec.mathMethodsHtml : ''}
+
+                                <!-- كود برمجي تفاعلي مع المخرجات إن وجد -->
+                                ${sec.codeSnippet ? `
+                                    <div class="rounded-2xl overflow-hidden border border-slate-700 bg-slate-950 text-slate-100 shadow-md" dir="ltr">
+                                        <div class="px-4 py-2 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+                                            <span class="text-xs font-mono text-emerald-400 font-bold"><i class="fa-solid fa-code mr-1.5"></i> ${sec.codeTitle || 'C++ / Algorithm Example'}</span>
+                                            <button onclick="copyRawCode(this, '${btoa(unescape(encodeURIComponent(sec.codeSnippet)))}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-indigo-600 text-xs font-bold text-white transition">
+                                                <i class="fa-regular fa-copy mr-1"></i> Copy
+                                            </button>
+                                        </div>
+                                        <pre class="p-4 text-xs sm:text-sm font-mono text-emerald-300 overflow-x-auto leading-relaxed"><code>${escapeHtml(sec.codeSnippet)}</code></pre>
+                                        ${sec.codeOutput ? `
+                                            <div class="px-4 py-3 bg-black/80 border-t border-slate-800 font-mono text-xs text-amber-300">
+                                                <div class="text-[10px] uppercase text-slate-500 mb-1">Console Output (شاشة التنفيذ):</div>
+                                                <pre class="whitespace-pre-wrap">${escapeHtml(sec.codeOutput)}</pre>
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                ` : ''}
+
+                                <!-- ملاحظة الدكتور بايت الفكاهية والأكاديمية (شرح ما بين السطور) -->
+                                ${sec.deepNoteAr ? `
+                                    <div class="p-4 rounded-2xl bg-gradient-to-l from-amber-500/10 to-indigo-500/10 border border-amber-500/25 text-xs sm:text-sm leading-relaxed flex items-start gap-3">
+                                        <div class="w-10 h-10 rounded-2xl bg-amber-500 text-slate-950 flex items-center justify-center text-lg shrink-0 dr-byte-float shadow">
+                                            🤖
+                                        </div>
+                                        <div class="space-y-1 flex-1">
+                                            <div class="font-extrabold text-amber-600 dark:text-amber-400 flex items-center justify-between">
+                                                <span>تعليق الدكتور بايت (Dr. Byte) — توضيح أكاديمي وفكاهي:</span>
+                                            </div>
+                                            <p class="text-slate-700 dark:text-slate-200">${sec.deepNoteAr}</p>
+                                            ${sec.deepNoteEn ? `<p class="font-english text-xs text-slate-500 dark:text-slate-400 pt-1" dir="ltr">${sec.deepNoteEn}</p>` : ''}
+                                        </div>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <!-- المختبر التفاعلي المخصص لهذه المحاضرة (إن وجد) -->
+                ${topic.interactiveWidgetId ? renderInteractiveWidgetContainer(topic.interactiveWidgetId) : ''}
+
+                <!-- أزرار التنقل بين المواضيع + زر اختبار هذه المادة -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                    <button onclick="navigateTopic(-1)" ${appState.selectedTopicIndex === 0 ? 'disabled' : ''} class="px-5 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold disabled:opacity-40 hover:border-indigo-500 transition flex items-center gap-2">
+                        <i class="fa-solid fa-arrow-right"></i> المحاضرة السابقة
+                    </button>
+
+                    <button onclick="openExamCenterView('${subject.id}')" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 text-xs font-extrabold shadow-md hover:opacity-95 transition flex items-center gap-2">
+                        <i class="fa-solid fa-clipboard-question"></i> اختبر فهمك في هذه المادة الآن!
+                    </button>
+
+                    <button onclick="navigateTopic(1)" ${appState.selectedTopicIndex >= subject.topics.length - 1 ? 'disabled' : ''} class="px-5 py-3 rounded-2xl bg-indigo-600 text-white text-xs font-bold disabled:opacity-40 hover:bg-indigo-500 transition flex items-center gap-2">
+                        المحاضرة التالية <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                </div>
+            `;
+
+            // تهيئة المختبر التفاعلي بعد حقنه في الصفحة
+            if (topic.interactiveWidgetId) {
+                initInteractiveWidget(topic.interactiveWidgetId);
+            }
+        }
+
+        function navigateTopic(direction) {
+            const subject = appState.systemData.lectures.find(s => s.id === appState.selectedSubjectId);
+            if (!subject) return;
+            const newIdx = appState.selectedTopicIndex + direction;
+            if (newIdx >= 0 && newIdx < subject.topics.length) {
+                selectTopic(subject.id, newIdx);
+            }
+        }
+
+        // ==================== 6. مختبرات المحاكاة التفاعلية المتحركة والفكاهية ====================
+        function renderInteractiveWidgetContainer(widgetId) {
+            if (widgetId === 'widget-numsys-converter') {
+                return `
+                    <div class="p-5 sm:p-6 rounded-3xl bg-slate-900 text-white border border-indigo-500/40 shadow-xl space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                            <div>
+                                <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold">مختبر التحويل الرقمي المتحرك • Interactive Base Lab</span>
+                                <h3 class="text-lg sm:text-xl font-black mt-1 text-amber-300">محاكي التحويل بين الأنظمة الأربعة (Binary, Decimal, Octal, Hex)</h3>
+                                <p class="text-xs text-slate-300">أدخل أي رقم واختر نظامه الأصلي لمشاهدة الخطوات الرياضية التفصيلية بكلتا الطريقتين!</p>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5" dir="ltr">
+                                <button onclick="setNumSysPreset('42', 10)" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-indigo-600 text-xs font-mono font-bold">42₁₀</button>
+                                <button onclick="setNumSysPreset('255', 10)" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-indigo-600 text-xs font-mono font-bold">255₁₀</button>
+                                <button onclick="setNumSysPreset('10110110', 2)" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-indigo-600 text-xs font-mono font-bold">10110110₂</button>
+                                <button onclick="setNumSysPreset('CAFE', 16)" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-xs font-mono font-bold">CAFE₁₆</button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs text-slate-400 mb-1">أدخل العدد المراد تحويله (يدعم الكسور مثل 13.625 أو 101.11):</label>
+                                <input type="text" id="numsys-input-val" value="42" oninput="runNumSysLab()" dir="ltr" class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-indigo-500/40 font-mono text-lg font-extrabold text-amber-300 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">النظام العددي الأصلي (Base):</label>
+                                <select id="numsys-from-base" onchange="runNumSysLab()" class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-indigo-500/40 text-sm font-bold text-emerald-300 focus:outline-none">
+                                    <option value="10" selected>Decimal (عشري - Base 10)</option>
+                                    <option value="2">Binary (ثنائي - Base 2)</option>
+                                    <option value="8">Octal (ثماني - Base 8)</option>
+                                    <option value="16">Hexadecimal (سداسي عشر - Base 16)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- بطاقات النتائج الفورية للأنظمة الأربعة -->
+                        <div id="numsys-results-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-3 font-mono" dir="ltr"></div>
+
+                        <!-- مصابيح البتات التفاعلية (8-Bit Interactive Lamps) -->
+                        <div class="p-4 rounded-2xl bg-black/40 border border-slate-800 space-y-2">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-bold text-sky-400">💡 مصابيح البتات التفاعلية (اضغط على أي بت لتشغيله 1 أو إطفائه 0):</span>
+                                <span class="font-mono text-slate-400" dir="ltr">MSB &larr; 8-Bit Register &rarr; LSB</span>
+                            </div>
+                            <div id="numsys-bit-lamps" class="grid grid-cols-8 gap-1.5 sm:gap-2 text-center font-mono" dir="ltr"></div>
+                        </div>
+
+                        <!-- الشرح الرياضي التفصيلي خطوة بخطوة -->
+                        <div id="numsys-steps-breakdown" class="p-4 rounded-2xl bg-indigo-950/50 border border-indigo-500/30 text-xs sm:text-sm space-y-3 leading-relaxed"></div>
+                    </div>
+                `;
+            }
+
+            if (widgetId === 'widget-flowchart-tracer') {
+                return `
+                    <div class="p-5 sm:p-6 rounded-3xl bg-slate-900 text-white border border-indigo-500/40 shadow-xl space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <span class="text-xs font-bold text-emerald-400">محاكي المخطط الانسيابي وجدول التتبع • Flowchart Step Tracer</span>
+                                <h3 class="text-lg font-bold">تتبع تنفيذ الخوارزمية خطوة بخطوة مع جدول التتبع الحي (Trace Table)</h3>
+                            </div>
+                            <div class="flex items-center gap-2" dir="ltr">
+                                <span class="text-xs">A =</span>
+                                <input type="number" id="fc-val-a" value="7" class="w-16 px-2 py-1 rounded-lg bg-slate-800 border border-slate-600 font-mono text-sm font-bold text-sky-300">
+                                <span class="text-xs">B =</span>
+                                <input type="number" id="fc-val-b" value="5" class="w-16 px-2 py-1 rounded-lg bg-slate-800 border border-slate-600 font-mono text-sm font-bold text-emerald-300">
+                                <button onclick="stepSvgFlowchart()" class="px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition">Step ▶</button>
+                                <button onclick="resetSvgFlowchart()" class="px-3 py-1.5 rounded-xl bg-slate-700 text-xs font-bold">Reset</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                            <div class="bg-slate-950 rounded-2xl p-3 border border-slate-800 flex justify-center" dir="ltr">
+                                <svg viewBox="0 0 260 340" class="w-full max-w-[240px]">
+                                    <line x1="130" y1="40" x2="130" y2="75" stroke="#64748b" stroke-width="2" class="animated-flowline"/>
+                                    <line x1="130" y1="120" x2="130" y2="155" stroke="#64748b" stroke-width="2" class="animated-flowline"/>
+                                    <line x1="130" y1="200" x2="130" y2="235" stroke="#64748b" stroke-width="2" class="animated-flowline"/>
+                                    <line x1="130" y1="280" x2="130" y2="305" stroke="#64748b" stroke-width="2" class="animated-flowline"/>
+                                    <g id="svg-fc-1"><rect x="75" y="8" width="110" height="32" rx="16" fill="#064e3b" stroke="#10b981" stroke-width="2"/><text x="130" y="28" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">Start</text></g>
+                                    <g id="svg-fc-2"><polygon points="50,75 230,75 210,120 30,120" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2"/><text x="130" y="102" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">Read A, B</text></g>
+                                    <g id="svg-fc-3"><rect x="40" y="155" width="180" height="45" rx="6" fill="#312e81" stroke="#818cf8" stroke-width="2"/><text x="130" y="182" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">Sum = A + B</text></g>
+                                    <g id="svg-fc-4"><polygon points="50,235 230,235 210,280 30,280" fill="#78350f" stroke="#fbbf24" stroke-width="2"/><text x="130" y="262" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">Print Sum</text></g>
+                                    <g id="svg-fc-5"><rect x="75" y="305" width="110" height="32" rx="16" fill="#7f1d1d" stroke="#f87171" stroke-width="2"/><text x="130" y="325" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">End</text></g>
+                                </svg>
+                            </div>
+                            <div id="svg-fc-trace-log" class="p-4 rounded-2xl bg-black/50 border border-slate-800 font-mono text-xs space-y-2 text-emerald-300" dir="ltr">
+                                Click "Step ▶" to trace the algorithm execution step-by-step!
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (widgetId === 'widget-cpp-bitwise') {
+                return `
+                    <div class="p-5 sm:p-6 rounded-3xl bg-slate-900 text-white border border-emerald-500/40 shadow-xl space-y-4">
+                        <div>
+                            <span class="text-xs font-bold text-amber-400">مختبر العمليات البتية والدوال الرياضية • C++ Bitwise &amp; Math Lab</span>
+                            <h3 class="text-lg font-bold">اختبر العمليات البتية (&amp;, |, ^, &lt;&lt;, &gt;&gt;) وشاهد تمثيلها الثنائي الحي</h3>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" dir="ltr">
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Operand A:</label>
+                                <input type="number" id="cpp-bw-a" value="5" min="0" max="255" oninput="runCppBitwiseLab()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 font-mono text-sm font-bold text-sky-400">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Bitwise Operator:</label>
+                                <select id="cpp-bw-op" onchange="runCppBitwiseLab()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 font-mono text-sm font-bold text-amber-400">
+                                    <option value="&">&amp; (Bitwise AND)</option>
+                                    <option value="|">| (Bitwise OR)</option>
+                                    <option value="^">^ (Bitwise XOR)</option>
+                                    <option value="<<">&lt;&lt; (Left Shift)</option>
+                                    <option value=">>">&gt;&gt; (Right Shift)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Operand B:</label>
+                                <input type="number" id="cpp-bw-b" value="7" min="0" max="255" oninput="runCppBitwiseLab()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 font-mono text-sm font-bold text-emerald-400">
+                            </div>
+                        </div>
+                        <div id="cpp-bw-result" class="p-4 rounded-2xl bg-black/60 border border-slate-800 font-mono text-xs sm:text-sm space-y-1.5" dir="ltr"></div>
+                    </div>
+                `;
+            }
+
+            if (widgetId === 'widget-ai-vacuum') {
+                return `
+                    <div class="p-5 sm:p-6 rounded-3xl bg-purple-950 text-white border border-purple-500/40 shadow-xl space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <span class="text-xs font-bold text-amber-400">محاكي الوكيل الذكي • Reflex Vacuum Agent World</span>
+                                <h3 class="text-lg font-bold">عالم المكنسة الذكية (الغرفة A والغرفة B)</h3>
+                            </div>
+                            <button onclick="stepVacSim()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs">تشغيل خطوة الوكيل ▶</button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 text-center">
+                            <div id="sim-vac-A" class="p-4 rounded-2xl border-2 border-amber-400 bg-white/10">
+                                <div class="font-bold text-sm">الغرفة A (Room A)</div>
+                                <div id="sim-vac-bot-A" class="text-3xl my-2">🤖</div>
+                                <div id="sim-vac-st-A" class="text-xs font-bold text-rose-400">DIRTY (متسخة)</div>
+                                <button onclick="flipVacRoom('A')" class="mt-2 px-3 py-1 rounded-lg bg-white/15 text-xs">تغيير حالة النظافة</button>
+                            </div>
+                            <div id="sim-vac-B" class="p-4 rounded-2xl border border-white/20 bg-white/5">
+                                <div class="font-bold text-sm">الغرفة B (Room B)</div>
+                                <div id="sim-vac-bot-B" class="text-3xl my-2 opacity-20">🤖</div>
+                                <div id="sim-vac-st-B" class="text-xs font-bold text-rose-400">DIRTY (متسخة)</div>
+                                <button onclick="flipVacRoom('B')" class="mt-2 px-3 py-1 rounded-lg bg-white/15 text-xs">تغيير حالة النظافة</button>
+                            </div>
+                        </div>
+                        <div id="sim-vac-log" class="p-3 rounded-xl bg-black/40 font-mono text-xs text-amber-300 text-center" dir="ltr">Percept: [A, Dirty] &rarr; Ready</div>
+                    </div>
+                `;
+            }
+
+            if (widgetId === 'widget-math-cramer') {
+                return `
+                    <div class="p-5 sm:p-6 rounded-3xl bg-rose-950 text-white border border-rose-500/40 shadow-xl space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <span class="text-xs font-bold text-amber-400">حاسبة المحددات وقاعدة كرامر • 3×3 Linear System Solver</span>
+                                <h3 class="text-lg font-bold">حل نظام المعادلات الخطية (AX = b) وحساب Δ و Δ₁ و Δ₂ و Δ₃</h3>
+                            </div>
+                            <div class="flex gap-1.5" dir="ltr">
+                                <button onclick="setCramerValues(1)" class="px-2.5 py-1 rounded-lg bg-white/15 text-xs font-bold">Ex 1 (Δ=7)</button>
+                                <button onclick="setCramerValues(2)" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 text-xs font-bold">Ex 2 (3,1,2)</button>
+                            </div>
+                        </div>
+                        <div class="space-y-2 font-mono text-xs sm:text-sm max-w-xl mx-auto" dir="ltr">
+                            ${[0, 1, 2].map(r => `
+                                <div class="flex items-center justify-center gap-1.5 bg-white/10 p-2.5 rounded-xl">
+                                    <input type="number" id="mCrA_${r}_0" oninput="calcCramerWidget()" class="w-14 text-center py-1 rounded bg-slate-950 border border-white/20 text-amber-300 font-bold"><span>x +</span>
+                                    <input type="number" id="mCrA_${r}_1" oninput="calcCramerWidget()" class="w-14 text-center py-1 rounded bg-slate-950 border border-white/20 text-amber-300 font-bold"><span>y +</span>
+                                    <input type="number" id="mCrA_${r}_2" oninput="calcCramerWidget()" class="w-14 text-center py-1 rounded bg-slate-950 border border-white/20 text-amber-300 font-bold"><span>z =</span>
+                                    <input type="number" id="mCrB_${r}" oninput="calcCramerWidget()" class="w-14 text-center py-1 rounded bg-emerald-950 border border-emerald-400/50 text-emerald-300 font-bold">
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div id="mCrResult" class="p-4 rounded-2xl bg-black/50 border border-white/15 font-mono text-xs sm:text-sm text-emerald-300" dir="ltr"></div>
+                    </div>
+                `;
+            }
+
+            return '';
+        }
+
+        function initInteractiveWidget(widgetId) {
+            if (widgetId === 'widget-numsys-converter') runNumSysLab();
+            if (widgetId === 'widget-cpp-bitwise') runCppBitwiseLab();
+            if (widgetId === 'widget-math-cramer') setCramerValues(2);
+        }
+
+        // منطق مختبر التحويل الرقمي الشامل (يدعم الصحيح والكسور ويعرض الطريقتين)
+        function setNumSysPreset(val, base) {
+            document.getElementById('numsys-input-val').value = val;
+            document.getElementById('numsys-from-base').value = base;
+            runNumSysLab();
+        }
+
+        function toggleLampBit(bitIdx) {
+            const inputEl = document.getElementById('numsys-input-val');
+            const baseEl = document.getElementById('numsys-from-base');
+            let currentInt = parseInt(inputEl.value.split('.')[0], parseInt(baseEl.value)) || 0;
+            if (currentInt < 0 || currentInt > 255) currentInt = 42;
+            const mask = 1 << (7 - bitIdx);
+            const nextVal = currentInt ^ mask;
+            baseEl.value = "10";
+            inputEl.value = nextVal.toString();
+            runNumSysLab();
+        }
+
+        function parseFractionalBase(str, base) {
+            const clean = str.trim().toUpperCase();
+            if (!clean) return NaN;
+            const validChars = "0123456789ABCDEF".slice(0, base);
+            const parts = clean.split('.');
+            if (parts.length > 2) return NaN;
+            for (const p of parts) {
+                for (const ch of p) {
+                    if (!validChars.includes(ch)) return NaN;
+                }
+            }
+            let intVal = parseInt(parts[0] || '0', base);
+            let fracVal = 0;
+            if (parts[1]) {
+                for (let i = 0; i < parts[1].length; i++) {
+                    const digit = parseInt(parts[1][i], base);
+                    fracVal += digit * Math.pow(base, -(i + 1));
+                }
+            }
+            return intVal + fracVal;
+        }
+
+        function formatInBase(num, base, precision = 6) {
+            if (isNaN(num) || num < 0) return "Invalid";
+            const intPart = Math.floor(num);
+            let fracPart = num - intPart;
+            let res = intPart.toString(base).toUpperCase();
+            if (fracPart > 1e-9) {
+                res += ".";
+                let count = 0;
+                while (fracPart > 1e-9 && count < precision) {
+                    fracPart *= base;
+                    const d = Math.floor(fracPart);
+                    res += d.toString(base).toUpperCase();
+                    fracPart -= d;
+                    count++;
+                }
+            }
+            return res;
+        }
+
+        function runNumSysLab() {
+            const inputEl = document.getElementById('numsys-input-val');
+            const baseEl = document.getElementById('numsys-from-base');
+            if (!inputEl || !baseEl) return;
+
+            const rawVal = inputEl.value.trim().toUpperCase();
+            const fromBase = parseInt(baseEl.value, 10);
+            const decValue = parseFractionalBase(rawVal, fromBase);
+
+            const cardsBox = document.getElementById('numsys-results-cards');
+            const lampsBox = document.getElementById('numsys-bit-lamps');
+            const stepsBox = document.getElementById('numsys-steps-breakdown');
+
+            if (isNaN(decValue)) {
+                cardsBox.innerHTML = `<div class="col-span-4 p-4 rounded-2xl bg-red-500/20 border border-red-500 text-red-200 text-center font-arabic">⚠️ الرمز المدخل لا ينتمي إلى نظام الأساس (${fromBase})! تأكد من الأرقام المسموحة لهذا النظام.</div>`;
+                stepsBox.innerHTML = "";
+                return;
+            }
+
+            const binStr = formatInBase(decValue, 2);
+            const decStr = Number.isInteger(decValue) ? decValue.toString(10) : decValue.toFixed(4).replace(/\.?0+$/, '');
+            const octStr = formatInBase(decValue, 8);
+            const hexStr = formatInBase(decValue, 16);
+
+            cardsBox.innerHTML = `
+                <div class="p-3.5 rounded-2xl bg-sky-500/15 border border-sky-500/40">
+                    <div class="text-[11px] text-sky-300 font-bold">Binary (Base 2)</div>
+                    <div class="text-base sm:text-lg font-extrabold text-white break-all mt-1">${binStr}₂</div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/40">
+                    <div class="text-[11px] text-emerald-300 font-bold">Decimal (Base 10)</div>
+                    <div class="text-base sm:text-lg font-extrabold text-white break-all mt-1">${decStr}₁₀</div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-amber-500/15 border border-amber-500/40">
+                    <div class="text-[11px] text-amber-300 font-bold">Octal (Base 8)</div>
+                    <div class="text-base sm:text-lg font-extrabold text-white break-all mt-1">${octStr}₈</div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-purple-500/15 border border-purple-500/40">
+                    <div class="text-[11px] text-purple-300 font-bold">Hexadecimal (Base 16)</div>
+                    <div class="text-base sm:text-lg font-extrabold text-white break-all mt-1">${hexStr}₁₆</div>
+                </div>
+            `;
+
+            // تحديث مصابيح البتات الثمانية للجزء الصحيح (0..255)
+            const intClamped = Math.floor(decValue) & 255;
+            const bits8 = intClamped.toString(2).padStart(8, '0').split('');
+            const weights = [128, 64, 32, 16, 8, 4, 2, 1];
+            lampsBox.innerHTML = bits8.map((bit, idx) => `
+                <button onclick="toggleLampBit(${idx})" class="p-2 rounded-xl border transition ${bit === '1' ? 'bg-amber-400 text-slate-950 border-amber-300 font-extrabold shadow-md' : 'bg-slate-900 text-slate-400 border-slate-700'}">
+                    <div class="text-[9px] opacity-75">2^${7 - idx}</div>
+                    <div class="text-sm sm:text-base my-0.5">${bit}</div>
+                    <div class="text-[10px]">${weights[idx]}</div>
+                </button>
+            `).join('');
+
+            // بناء خطوات الحل بالطريقة الأولى (القسمة المتكررة) والطريقة الثانية (مفكوك الأوزان)
+            const intVal = Math.floor(decValue);
+            let divSteps = [];
+            let temp = intVal;
+            if (temp === 0) {
+                divSteps.push(`0 ÷ 2 = 0 (الباقي = 0)`);
+            } else {
+                while (temp > 0) {
+                    const rem = temp % 2;
+                    const q = Math.floor(temp / 2);
+                    divSteps.push(`<span dir="ltr" class="font-mono">${temp} ÷ 2 = ${q} &nbsp;&rarr;&nbsp; Remainder (الباقي): <strong class="text-amber-300">${rem}</strong></span>`);
+                    temp = q;
+                }
+            }
+
+            const intDigits = rawVal.split('.')[0].split('');
+            const weightTerms = intDigits.map((ch, idx) => {
+                const power = intDigits.length - 1 - idx;
+                const val = parseInt(ch, fromBase);
+                return `(${val} × ${fromBase}<sup>${power}</sup>)`;
+            }).join(' + ');
+
+            // تجميع البتات للثماني (3 بتات) والسداسي عشر (4 بتات)
+            const padded3 = intVal.toString(2).padStart(Math.ceil(intVal.toString(2).length / 3) * 3, '0');
+            const groups3 = padded3.match(/.{1,3}/g) || ['000'];
+            const padded4 = intVal.toString(2).padStart(Math.ceil(intVal.toString(2).length / 4) * 4, '0');
+            const groups4 = padded4.match(/.{1,4}/g) || ['0000'];
+
+            stepsBox.innerHTML = `
+                <div class="font-extrabold text-amber-300 text-sm mb-2"><i class="fa-solid fa-chalkboard-user ml-1"></i> التحليل العلمي للتحويل بكلتا الطريقتين (الجزء الصحيح = ${intVal}):</div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div class="p-3 rounded-xl bg-black/40 border border-slate-700 space-y-1">
+                        <div class="font-bold text-sky-400">الطريقة الأولى: القسمة المتكررة على الأساس 2 (Repeated Division)</div>
+                        <div class="space-y-1 text-xs">${divSteps.join('<br>')}</div>
+                        <div class="text-[11px] text-emerald-300 pt-1">نقرأ البواقي من الأسفل إلى الأعلى: <strong dir="ltr">${intVal.toString(2)}₂</strong></div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-black/40 border border-slate-700 space-y-1.5">
+                        <div class="font-bold text-purple-400">الطريقة الثانية: مفكوك الأوزان وتجميع البتات (Positional Weights &amp; Grouping)</div>
+                        <div class="text-xs"><strong>1) مفكوك الأوزان إلى عشري:</strong><br><span dir="ltr" class="font-mono text-amber-200">${weightTerms} = ${intVal}₁₀</span></div>
+                        <div class="text-xs"><strong>2) تجميع كل 3 بتات للثماني (Octal):</strong><br><span dir="ltr" class="font-mono text-emerald-300">[${groups3.join(' | ')}]₂ = ${intVal.toString(8)}₈</span></div>
+                        <div class="text-xs"><strong>3) تجميع كل 4 بتات للسداسي عشر (Hex):</strong><br><span dir="ltr" class="font-mono text-pink-300">[${groups4.join(' | ')}]₂ = ${intVal.toString(16).toUpperCase()}₁₆</span></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // منطق محاكي المخطط الانسيابي
+        let svgFcCurrentStep = 0;
+        function resetSvgFlowchart() {
+            svgFcCurrentStep = 0;
+            for (let i = 1; i <= 5; i++) {
+                const el = document.getElementById(`svg-fc-${i}`);
+                if (el) el.style.filter = 'none';
+            }
+            const log = document.getElementById('svg-fc-trace-log');
+            if (log) log.innerHTML = 'Click "Step ▶" to trace the algorithm execution step-by-step!';
+        }
+
+        function stepSvgFlowchart() {
+            if (svgFcCurrentStep >= 5) resetSvgFlowchart();
+            svgFcCurrentStep++;
+            const a = parseFloat(document.getElementById('fc-val-a')?.value || '7');
+            const b = parseFloat(document.getElementById('fc-val-b')?.value || '5');
+            for (let i = 1; i <= 5; i++) {
+                const el = document.getElementById(`svg-fc-${i}`);
+                if (el) el.style.filter = (i === svgFcCurrentStep) ? 'drop-shadow(0 0 10px #34d399)' : 'opacity(0.6)';
+            }
+            const msgs = [
+                `Step 1 [Start]: Program initialized in RAM.`,
+                `Step 2 [Input]: Read A = ${a}, B = ${b}`,
+                `Step 3 [Process]: Sum = ${a} + ${b} = ${a + b}`,
+                `Step 4 [Output]: Display on Screen -> Sum = ${a + b}`,
+                `Step 5 [End]: Execution finished cleanly!`
+            ];
+            const log = document.getElementById('svg-fc-trace-log');
+            if (log) {
+                log.innerHTML = msgs.slice(0, svgFcCurrentStep).map((m, idx) =>
+                    `<div class="${idx + 1 === svgFcCurrentStep ? 'text-amber-300 font-bold' : 'opacity-75'}">${m}</div>`
+                ).join('');
+            }
+        }
+
+        // منطق مختبر العمليات البتية C++
+        function runCppBitwiseLab() {
+            const aEl = document.getElementById('cpp-bw-a');
+            if (!aEl) return;
+            const a = parseInt(aEl.value, 10) || 0;
+            const b = parseInt(document.getElementById('cpp-bw-b').value, 10) || 0;
+            const op = document.getElementById('cpp-bw-op').value;
+            let res = 0;
+            if (op === '&') res = a & b;
+            else if (op === '|') res = a | b;
+            else if (op === '^') res = a ^ b;
+            else if (op === '<<') res = a << b;
+            else if (op === '>>') res = a >> b;
+
+            const bin8 = n => (n >>> 0).toString(2).padStart(8, '0').slice(-8);
+            document.getElementById('cpp-bw-result').innerHTML = `
+                <div class="text-sky-400">A = ${a} &rarr; Binary: <span class="tracking-widest font-bold">${bin8(a)}</span></div>
+                <div class="text-emerald-400">B = ${b} &rarr; Binary: <span class="tracking-widest font-bold">${bin8(b)}</span></div>
+                <div class="pt-2 border-t border-slate-700 text-amber-300 font-extrabold">
+                    Result (${a} ${op} ${b}) = ${res} &rarr; Binary: <span class="tracking-widest">${bin8(res)}</span>
+                </div>
+            `;
+        }
+
+        // منطق محاكي المكنسة الذكية
+        let vacSimState = { loc: 'A', A: true, B: true };
+        function flipVacRoom(r) {
+            vacSimState[r] = !vacSimState[r];
+            updateVacSimUI();
+        }
+        function updateVacSimUI() {
+            const bA = document.getElementById('sim-vac-bot-A');
+            if (!bA) return;
+            bA.style.opacity = vacSimState.loc === 'A' ? '1' : '0.15';
+            document.getElementById('sim-vac-bot-B').style.opacity = vacSimState.loc === 'B' ? '1' : '0.15';
+            document.getElementById('sim-vac-st-A').textContent = vacSimState.A ? 'DIRTY (متسخة)' : 'CLEAN (نظيفة)';
+            document.getElementById('sim-vac-st-A').className = `text-xs font-bold ${vacSimState.A ? 'text-rose-400' : 'text-emerald-400'}`;
+            document.getElementById('sim-vac-st-B').textContent = vacSimState.B ? 'DIRTY (متسخة)' : 'CLEAN (نظيفة)';
+            document.getElementById('sim-vac-st-B').className = `text-xs font-bold ${vacSimState.B ? 'text-rose-400' : 'text-emerald-400'}`;
+        }
+        function stepVacSim() {
+            const log = document.getElementById('sim-vac-log');
+            if (vacSimState[vacSimState.loc]) {
+                vacSimState[vacSimState.loc] = false;
+                log.textContent = `Percept: [${vacSimState.loc}, Dirty] -> Action: SUCK (تنظيف الغرفة)`;
+            } else if (vacSimState.loc === 'A') {
+                vacSimState.loc = 'B';
+                log.textContent = `Percept: [A, Clean] -> Action: MOVE RIGHT (الانتقال إلى B)`;
+            } else {
+                vacSimState.loc = 'A';
+                log.textContent = `Percept: [B, Clean] -> Action: MOVE LEFT (الانتقال إلى A)`;
+            }
+            updateVacSimUI();
+        }
+
+        // منطق حاسبة كرامر
+        function det3x3(m) {
+            return m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) -
+                   m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) +
+                   m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+        }
+        function setCramerValues(presetId) {
+            const presets = {
+                1: { A: [[1, 1, 1], [2, -1, 1], [1, 2, -1]], b: [2, 0, 4] },
+                2: { A: [[2, -1, 0], [1, 3, -1], [-2, 1, 3]], b: [5, 4, 1] }
+            };
+            const p = presets[presetId];
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) {
+                    const el = document.getElementById(`mCrA_${r}_${c}`);
+                    if (el) el.value = p.A[r][c];
+                }
+                const bEl = document.getElementById(`mCrB_${r}`);
+                if (bEl) bEl.value = p.b[r];
+            }
+            calcCramerWidget();
+        }
+        function calcCramerWidget() {
+            const A = [[0,0,0],[0,0,0],[0,0,0]], b = [0,0,0];
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) A[r][c] = parseFloat(document.getElementById(`mCrA_${r}_${c}`)?.value || '0');
+                b[r] = parseFloat(document.getElementById(`mCrB_${r}`)?.value || '0');
+            }
+            const d = det3x3(A);
+            const d1 = det3x3(A.map((row, r) => [b[r], row[1], row[2]]));
+            const d2 = det3x3(A.map((row, r) => [row[0], b[r], row[2]]));
+            const d3 = det3x3(A.map((row, r) => [row[0], row[1], b[r]]));
+            const box = document.getElementById('mCrResult');
+            if (!box) return;
+            if (d === 0) {
+                box.innerHTML = `<span class="text-rose-400 font-bold">⚠️ Δ = 0 &rarr; Cramer's Rule cannot be applied!</span>`;
+            } else {
+                box.innerHTML = `
+                    <div>Δ = <strong class="text-amber-300">${d}</strong> | Δ₁ = <strong>${d1}</strong> | Δ₂ = <strong>${d2}</strong> | Δ₃ = <strong>${d3}</strong></div>
+                    <div class="pt-1 text-white font-extrabold">✅ Solution: x = ${(d1/d).toFixed(3)} , y = ${(d2/d).toFixed(3)} , z = ${(d3/d).toFixed(3)}</div>
+                `;
+            }
+        }
+
+        // ==================== 7. قسم الاختبارات الشامل (التعاريف والمسائل لكل موضوع) ====================
+        function openExamCenterView(categoryFilter = 'all') {
+            appState.viewMode = 'exams';
+            appState.selectedExamCategory = categoryFilter;
+            renderSidebar();
+            renderExamCenter();
+            if (window.innerWidth < 1024) {
+                document.getElementById('lecture-content-area').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function setExamFilter(cat, type) {
+            if (cat !== null) appState.selectedExamCategory = cat;
+            if (type !== null) appState.selectedExamType = type;
+            renderExamCenter();
+        }
+
+        function resetExamScore() {
+            appState.examUserAnswers = {};
+            renderExamCenter();
+            showToast("تم تصفير الإجابات لبدء اختبار جديد!", "info");
+        }
+
+        function renderExamCenter() {
+            const container = document.getElementById('lecture-content-area');
+            const bank = typeof EXAM_QUESTIONS_BANK !== 'undefined' ? EXAM_QUESTIONS_BANK : [];
+
+            const filtered = bank.filter(q => {
+                const catOk = appState.selectedExamCategory === 'all' || q.categoryId === appState.selectedExamCategory;
+                const typeOk = appState.selectedExamType === 'all' || q.qType === appState.selectedExamType;
+                return catOk && typeOk;
+            });
+
+            let score = 0;
+            let answeredCount = 0;
+            bank.forEach((q, idx) => {
+                if (appState.examUserAnswers[q.id] !== undefined) {
+                    answeredCount++;
+                    if (appState.examUserAnswers[q.id] === q.correct) score++;
+                }
+            });
+
+            const categories = [
+                { id: 'all', label: 'جميع المواد (الكل)' },
+                { id: 'course-numsys', label: 'الأنظمة العددية والتحويل' },
+                { id: 'course-algo', label: 'الخوارزميات والمخططات' },
+                { id: 'course-cpp', label: 'البرمجة بلغة C++' },
+                { id: 'course-ai', label: 'مبادئ الذكاء الاصطناعي' },
+                { id: 'course-cf-math', label: 'أساسيات الحاسوب والرياضيات' }
+            ];
+
+            container.innerHTML = `
+                <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-purple-950 text-white rounded-3xl p-6 sm:p-8 border border-indigo-500/30 shadow-xl space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold border border-amber-500/30">
+                                <i class="fa-solid fa-award ml-1"></i> التقييم الأكاديمي الشامل • جامعة الفرات الأوسط التقنية
+                            </span>
+                            <h2 class="text-2xl sm:text-3xl font-black mt-2">مركز الاختبارات الشامل لكل صغيرة وكبيرة</h2>
+                            <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                                اختبارات دقيقة تشمل التعاريف والمصطلحات الأكاديمية، المسائل الرياضية للتحويل الرقمي، وتتبع الأكواد البرمجية مع شرح مفصل لكل إجابة.
+                            </p>
+                        </div>
+                        <div class="bg-black/40 border border-white/15 rounded-2xl p-4 text-center min-w-[150px]">
+                            <div class="text-xs text-slate-400">النتيجة الكلية</div>
+                            <div class="text-2xl font-black text-emerald-400 font-mono mt-0.5">${score} / ${bank.length}</div>
+                            <button onclick="resetExamScore()" class="mt-2 text-[11px] text-amber-300 hover:underline">إعادة الاختبار</button>
+                        </div>
+                    </div>
+
+                    <!-- تصفية حسب المادة -->
+                    <div class="space-y-2">
+                        <div class="text-xs font-bold text-slate-400">1. اختر المقرر الدراسي:</div>
+                        <div class="flex flex-wrap gap-2">
+                            ${categories.map(c => `
+                                <button onclick="setExamFilter('${c.id}', null)" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${appState.selectedExamCategory === c.id ? 'bg-indigo-600 text-white shadow-md' : 'bg-white/10 hover:bg-white/20 text-slate-200'}">
+                                    ${c.label}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- تصفية حسب نوع الاختبار (تعاريف ومصطلحات أم مسائل رياضية وبرمجية) -->
+                    <div class="space-y-2 pt-2 border-t border-white/10">
+                        <div class="text-xs font-bold text-slate-400">2. اختر نوع الاختبار:</div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="setExamFilter(null, 'all')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${appState.selectedExamType === 'all' ? 'bg-emerald-600 text-white' : 'bg-white/10 hover:bg-white/20 text-slate-200'}">
+                                شامل (التعاريف + المسائل)
+                            </button>
+                            <button onclick="setExamFilter(null, 'definitions')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${appState.selectedExamType === 'definitions' ? 'bg-purple-600 text-white' : 'bg-white/10 hover:bg-white/20 text-slate-200'}">
+                                <i class="fa-solid fa-book ml-1"></i> اختبار التعاريف والمصطلحات
+                            </button>
+                            <button onclick="setExamFilter(null, 'math_code')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${appState.selectedExamType === 'math_code' ? 'bg-amber-500 text-slate-950' : 'bg-white/10 hover:bg-white/20 text-slate-200'}">
+                                <i class="fa-solid fa-calculator ml-1"></i> اختبار المسائل الرياضية والتحويل والكود
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- قائمة الأسئلة -->
+                <div class="space-y-4">
+                    ${filtered.map((q, idx) => {
+                        const userChoice = appState.examUserAnswers[q.id];
+                        const isAnswered = userChoice !== undefined;
+                        const isCorrect = userChoice === q.correct;
+
+                        return `
+                            <div class="bg-white dark:bg-slate-900 border ${isAnswered ? (isCorrect ? 'border-emerald-500/60' : 'border-rose-500/60') : 'border-slate-200 dark:border-slate-800'} rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-500 text-[11px] font-bold">${q.categoryLabel}</span>
+                                        <span class="px-2.5 py-1 rounded-lg ${q.qType === 'definitions' ? 'bg-purple-500/10 text-purple-500' : 'bg-amber-500/10 text-amber-500'} text-[11px] font-bold">
+                                            ${q.qType === 'definitions' ? 'تعريف / مصطلح' : 'مسألة رياضية / برمجية'}
+                                        </span>
+                                    </div>
+                                    <span class="text-xs text-slate-400 font-mono">Q#${idx + 1}</span>
+                                </div>
+
+                                <div class="space-y-1.5">
+                                    ${appState.currentLang !== 'en' ? `<h4 class="font-extrabold text-base text-slate-900 dark:text-white leading-relaxed">${q.qAr}</h4>` : ''}
+                                    ${appState.currentLang !== 'ar' ? `<p class="font-english font-semibold text-sm text-indigo-600 dark:text-indigo-400" dir="ltr">${q.qEn}</p>` : ''}
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                    ${q.options.map((opt, oIdx) => {
+                                        let btnClass = 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:border-indigo-500';
+                                        if (isAnswered) {
+                                            if (oIdx === q.correct) {
+                                                btnClass = 'bg-emerald-600 text-white border-emerald-600 font-bold shadow-md';
+                                            } else if (oIdx === userChoice) {
+                                                btnClass = 'bg-rose-600 text-white border-rose-600 font-bold';
+                                            } else {
+                                                btnClass = 'bg-slate-100 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800 opacity-60';
+                                            }
+                                        }
+                                        return `
+                                            <button onclick="submitQuizChoice('${q.id}', ${oIdx})" class="p-3.5 rounded-2xl border text-right text-xs sm:text-sm transition flex items-center justify-between gap-2 ${btnClass}">
+                                                <span>${opt}</span>
+                                                ${isAnswered && oIdx === q.correct ? '<i class="fa-solid fa-circle-check"></i>' : ''}
+                                                ${isAnswered && oIdx === userChoice && oIdx !== q.correct ? '<i class="fa-solid fa-circle-xmark"></i>' : ''}
+                                            </button>
+                                        `;
+                                    }).join('')}
+                                </div>
+
+                                ${isAnswered ? `
+                                    <div class="p-4 rounded-2xl ${isCorrect ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-amber-500/10 border-amber-500/30'} border text-xs sm:text-sm space-y-1.5 leading-relaxed">
+                                        <div class="font-extrabold ${isCorrect ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}">
+                                            ${isCorrect ? '🎉 أحسنت يا بطل! إجابة دقيقة 100%:' : '💡 تلميح الدكتور بايت والشرح العلمي الصحيح:'}
+                                        </div>
+                                        ${appState.currentLang !== 'en' ? `<p class="text-slate-800 dark:text-slate-200">${q.expAr}</p>` : ''}
+                                        ${appState.currentLang !== 'ar' ? `<p class="font-english text-xs text-slate-600 dark:text-slate-400" dir="ltr">${q.expEn}</p>` : ''}
+                                    </div>
+                                ` : ''}
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function submitQuizChoice(qId, optIdx) {
+            appState.examUserAnswers[qId] = optIdx;
+            renderExamCenter();
+        }
+
+        // ==================== 8. محرك البحث الذكي وتصحيح الأخطاء (Fuzzy Search) ====================
+        function levenshteinDistance(a, b) {
+            const matrix = Array.from({ length: b.length + 1 }, (_, i) => [i]);
+            for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
+            for (let i = 1; i <= b.length; i++) {
+                for (let j = 1; j <= a.length; j++) {
+                    if (b.charAt(i - 1) === a.charAt(j - 1)) {
+                        matrix[i][j] = matrix[i - 1][j - 1];
+                    } else {
+                        matrix[i][j] = Math.min(matrix[i - 1][j - 1] + 1, matrix[i][j - 1] + 1, matrix[i - 1][j] + 1);
+                    }
+                }
+            }
+            return matrix[b.length][a.length];
+        }
+
+        function handleSmartSearch(query) {
+            const cleanQuery = query.trim().toLowerCase();
+            const clearBtn = document.getElementById('clear-search-btn');
+            const suggestionsBox = document.getElementById('search-suggestions-box');
+            const suggestionsList = document.getElementById('search-suggestions-list');
+
+            if (cleanQuery.length > 0) {
+                clearBtn.classList.remove('hidden');
+                clearBtn.classList.add('flex');
+            } else {
+                clearBtn.classList.add('hidden');
+                suggestionsBox.classList.add('hidden');
+                renderSidebar();
+                return;
+            }
+
+            let allKeywords = [];
+            let matchedLectures = [];
+
+            appState.systemData.lectures.forEach(subj => {
+                allKeywords.push(subj.subjectNameAr, subj.subjectNameEn);
+                const matchingTopics = subj.topics.filter(t => {
+                    allKeywords.push(t.titleAr, t.titleEn, t.sourceFile);
+                    const inTitle = t.titleAr.toLowerCase().includes(cleanQuery) || t.titleEn.toLowerCase().includes(cleanQuery);
+                    const inFile = t.sourceFile.toLowerCase().includes(cleanQuery);
+                    const inSections = t.sections.some(s => 
+                        s.ar.toLowerCase().includes(cleanQuery) || 
+                        s.en.toLowerCase().includes(cleanQuery) ||
+                        s.headingAr.toLowerCase().includes(cleanQuery)
+                    );
+                    return inTitle || inFile || inSections;
+                });
+
+                if (matchingTopics.length > 0 || subj.subjectNameAr.toLowerCase().includes(cleanQuery)) {
+                    matchedLectures.push({
+                        ...subj,
+                        topics: matchingTopics.length > 0 ? matchingTopics : subj.topics
+                    });
+                }
+            });
+
+            renderSidebar(matchedLectures);
+
+            if (matchedLectures.length === 0 && cleanQuery.length >= 2) {
+                const uniqueKeywords = [...new Set(allKeywords)];
+                const closeMatches = uniqueKeywords
+                    .map(word => ({
+                        word,
+                        dist: levenshteinDistance(cleanQuery, word.toLowerCase().slice(0, cleanQuery.length + 3))
+                    }))
+                    .filter(item => item.dist <= 4)
+                    .sort((a, b) => a.dist - b.dist)
+                    .slice(0, 4);
+
+                if (closeMatches.length > 0) {
+                    suggestionsList.innerHTML = closeMatches.map(m => `
+                        <button onclick="applySearchSuggestion('${m.word.replace(/'/g, "\\'")}')" class="px-3 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-slate-700 dark:text-slate-200 font-bold transition shadow-sm">
+                            ${m.word}
+                        </button>
+                    `).join('');
+                    suggestionsBox.classList.remove('hidden');
+                } else {
+                    suggestionsBox.classList.add('hidden');
+                }
+            } else {
+                suggestionsBox.classList.add('hidden');
+            }
+        }
+
+        function applySearchSuggestion(word) {
+            const input = document.getElementById('smart-search-input');
+            input.value = word;
+            handleSmartSearch(word);
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('smart-search-input');
+            input.value = '';
+            handleSmartSearch('');
+        }
+
+        // ==================== 9. نظام الحفظ والاسترداد التلقائي (Backup & Auto-Restore) ====================
+        function openRestoreModal() {
+            const modal = document.getElementById('restore-prompt-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeRestoreModal() {
+            const modal = document.getElementById('restore-prompt-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function triggerAutoRestorePicker() {
+            if ('showOpenFilePicker' in window) {
+                try {
+                    const [fileHandle] = await window.showOpenFilePicker({
+                        startIn: 'downloads',
+                        types: [{
+                            description: 'ملفات تحديث قسم الذكاء الاصطناعي (JSON)',
+                            accept: { 'application/json': ['.json'] }
+                        }],
+                        multiple: false
+                    });
+                    const file = await fileHandle.getFile();
+                    processBackupFileContent(file);
+                    return;
+                } catch (err) {
+                    if (err.name === 'AbortError') return;
+                }
+            }
+            document.getElementById('backup-file-input').click();
+        }
+
+        function handleBackupFileSelected(event) {
+            const file = event.target.files[0];
+            if (file) processBackupFileContent(file);
+        }
+
+        function processBackupFileContent(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    if (!importedData.lectures || !importedData.codesRegistry) {
+                        showToast("ملف التحديث غير صالح!", "error");
+                        return;
+                    }
+                    appState.systemData = importedData;
+                    saveSystemData();
+                    closeRestoreModal();
+                    checkUserSubscriptionStatus();
+                    updateQiCardDisplay();
+                    renderSidebar();
+                    selectFirstAvailableLecture();
+                    if (appState.isDevAuthenticated) renderDevDashboardData();
+                    showToast(`تم استحضار التحديث بنجاح! (${importedData.lectures.length} مقررات محدثة)`, "success");
+                } catch (err) {
+                    showToast("حدث خطأ أثناء قراءة ملف التحديث.", "error");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function exportFullBackupFile() {
+            const now = new Date();
+            const dateStr = now.toISOString().split('T')[0];
+            const fileName = `AI_Dept_ATU_Baha_Update_${dateStr}.json`;
+            const dataStr = JSON.stringify(appState.systemData, null, 2);
+            const blob = new Blob([dataStr], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`تم حفظ ملف التحديث (${fileName}) في التحميلات!`, "success");
+        }
+
+        // ==================== 10. وضع المطور المحمي ولوحة التحكم ====================
+        function openDevLoginModal() {
+            if (appState.isDevAuthenticated) {
+                openDevDashboard();
+                return;
+            }
+            const modal = document.getElementById('dev-login-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('dev-password-input').focus();
+        }
+
+        function closeDevLoginModal() {
+            const modal = document.getElementById('dev-login-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('dev-password-input').value = '';
+        }
+
+        function verifyDevPassword() {
+            const input = document.getElementById('dev-password-input').value;
+            if (input === DEV_PASSWORD_HASH) {
+                appState.isDevAuthenticated = true;
+                closeDevLoginModal();
+                document.getElementById('activation-gate').classList.add('hidden');
+                openDevDashboard();
+                showToast("مرحباً بك أيها المطور بهاء الزينبي! تم فتح وضع التحكم الكامل.", "success");
+            } else {
+                showToast("كلمة مرور المطور غير صحيحة!", "error");
+            }
+        }
+
+        function openDevDashboard() {
+            const modal = document.getElementById('dev-dashboard-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            renderDevDashboardData();
+        }
+
+        function closeDevDashboard() {
+            const modal = document.getElementById('dev-dashboard-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function switchDevTab(tabName) {
+            document.querySelectorAll('.dev-tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.dev-tab-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white');
+                btn.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+            });
+            document.getElementById(`dev-tab-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`dev-tab-btn-${tabName}`);
+            activeBtn.classList.add('bg-indigo-600', 'text-white');
+            activeBtn.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+        }
+
+        function renderDevDashboardData() {
+            const registry = appState.systemData.codesRegistry;
+            const codes = Object.keys(registry);
+            let availCount = 0, usedCount = 0;
+
+            const gridHtml = codes.map(code => {
+                const info = registry[code];
+                if (info.status === 'available') availCount++;
+                else usedCount++;
+
+                const statusStyles = {
+                    available: 'border-emerald-500/30 bg-emerald-500/5 text-emerald-500',
+                    used: 'border-amber-500/30 bg-amber-500/5 text-amber-500',
+                    expired: 'border-slate-500/30 bg-slate-500/5 text-slate-400',
+                    banned: 'border-red-500/30 bg-red-500/10 text-red-500'
+                };
+                const statusLabels = {
+                    available: 'متاح للاستخدام',
+                    used: `نشط (${info.userName})`,
+                    expired: 'منتهي الصلاحية',
+                    banned: 'محظور'
+                };
+
+                return `
+                    <div class="p-3 rounded-xl border ${statusStyles[info.status]} flex flex-col justify-between gap-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-english font-bold text-xs tracking-wider" dir="ltr">${code}</span>
+                            <button onclick="copySingleCode('${code}')" class="text-xs opacity-75 hover:opacity-100" title="نسخ الرمز"><i class="fa-regular fa-copy"></i></button>
+                        </div>
+                        <div class="flex items-center justify-between text-[10px] font-bold">
+                            <span>${statusLabels[info.status]}</span>
+                            ${info.status !== 'banned' ? `<button onclick="toggleBanCode('${code}', true)" class="text-red-500 hover:underline">حظر</button>` : `<button onclick="toggleBanCode('${code}', false)" class="text-emerald-500 hover:underline">فك الحظر</button>`}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('dev-codes-grid').innerHTML = gridHtml;
+            document.getElementById('stat-total-codes').textContent = codes.length;
+            document.getElementById('stat-avail-codes').textContent = availCount;
+            document.getElementById('stat-used-codes').textContent = usedCount;
+        }
+
+        function copySingleCode(code) {
+            const temp = document.createElement('input');
+            temp.value = code;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast(`تم نسخ الرمز: ${code}`, "success");
+        }
+
+        function copyAllAvailableCodes() {
+            const avail = Object.keys(appState.systemData.codesRegistry).filter(c => appState.systemData.codesRegistry[c].status === 'available');
+            const temp = document.createElement('textarea');
+            temp.value = avail.join('\n');
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast(`تم نسخ ${avail.length} رمز متاح بنجاح!`, "success");
+        }
+
+        function generateExtraCodes(count) {
+            const currentTotal = Object.keys(appState.systemData.codesRegistry).length;
+            for (let i = 1; i <= count; i++) {
+                const newCode = `AI-BAHA-${1000 + currentTotal + i}`;
+                appState.systemData.codesRegistry[newCode] = { status: 'available', userName: '', activatedAt: null, expiresAt: null };
+            }
+            saveSystemData();
+            renderDevDashboardData();
+            showToast(`تم توليد ${count} رمز تفعيل جديد بنجاح!`, "success");
+        }
+
+        function toggleBanCode(code, banState) {
+            const record = appState.systemData.codesRegistry[code];
+            if (!record) return;
+            record.status = banState ? 'banned' : (record.activatedAt ? 'used' : 'available');
+            saveSystemData();
+            renderDevDashboardData();
+            showToast(banState ? `تم حظر الرمز ${code} بنجاح.` : `تم رفع الحظر عن الرمز ${code}.`, banState ? "error" : "success");
+        }
+
+        function banCodeManually() {
+            const code = document.getElementById('manual-ban-code-input').value.trim().toUpperCase();
+            if (!code) return;
+            appState.systemData.codesRegistry[code] = { status: 'banned', userName: 'محظور يدوياً', activatedAt: null, expiresAt: null };
+            saveSystemData();
+            renderDevDashboardData();
+            document.getElementById('manual-ban-code-input').value = '';
+            showToast(`تم حظر الرمز ${code} وإضافته للقائمة السوداء.`, "error");
+        }
+
+        function saveQiCardSetting() {
+            const newCard = document.getElementById('dev-qicard-input').value.trim();
+            if (!newCard) return;
+            appState.systemData.qiCardNumber = newCard;
+            saveSystemData();
+            updateQiCardDisplay();
+            showToast("تم تحديث رقم بطاقة الكي كارد بنجاح!", "success");
+        }
+
+        function loadSampleGeminiTemplate() {
+            document.getElementById('gemini-json-input').value = JSON.stringify({
+                id: "subj-custom-" + Date.now(),
+                stage: "المرحلة الأولى",
+                subjectNameAr: "مادة جديدة مضافة",
+                subjectNameEn: "New Subject",
+                topics: [{
+                    titleAr: "عنوان المحاضرة",
+                    titleEn: "Lecture Title",
+                    sourceFile: "Lecture.pdf",
+                    pages: "1 - 5",
+                    summaryAr: "ملخص المحاضرة...",
+                    sections: [{
+                        page: "1",
+                        headingAr: "العنوان الفرعي",
+                        headingEn: "Subheading",
+                        ar: "الشرح العربي المفصل...",
+                        en: "Detailed English explanation...",
+                        deepNoteAr: "ملاحظة الدكتور بايت الأكاديمية..."
+                    }]
+                }]
+            }, null, 2);
+        }
+
+        function injectGeminiLectureData() {
+            const raw = document.getElementById('gemini-json-input').value.trim();
+            if (!raw) return showToast("يرجى لصق كود JSON أولاً.", "error");
+            try {
+                const parsed = JSON.parse(raw);
+                const itemsToAdd = Array.isArray(parsed) ? parsed : [parsed];
+                itemsToAdd.forEach(item => {
+                    if (!item.id) item.id = "subj-" + Date.now() + Math.random();
+                    appState.systemData.lectures.push(item);
+                });
+                saveSystemData();
+                renderSidebar();
+                selectFirstAvailableLecture();
+                document.getElementById('gemini-json-input').value = '';
+                showToast(`تم دمج ${itemsToAdd.length} مادة جديدة بنجاح!`, "success");
+            } catch (e) {
+                showToast("صيغة كود JSON غير صحيحة!", "error");
+            }
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                icon.classList.replace('fa-sun', 'fa-moon');
+            } else {
+                html.classList.add('dark');
+                icon.classList.replace('fa-moon', 'fa-sun');
+            }
+        }
+
+        function showToast(message, type = "info") {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: "bg-emerald-600 text-white border-emerald-400",
+                error: "bg-red-600 text-white border-red-400",
+                info: "bg-indigo-600 text-white border-indigo-400"
+            };
+            const icons = { success: "fa-circle-check", error: "fa-circle-exclamation", info: "fa-circle-info" };
+            const toast = document.createElement('div');
+            toast.className = `${colors[type]} border px-4 py-3 rounded-2xl shadow-xl text-xs font-bold flex items-center gap-2.5 transform transition-all duration-300 pointer-events-auto`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type]} text-base"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-10px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // =========================================================================================
+        //  [منطقة دمج المقررات الجامعية الشاملة وبنك الاختبارات - MERGED COURSES & EXAM BANK]
+        //  تتضمن:
+        //  1. المقرر الشامل للأنظمة العددية البرمجية والتحويل الرقمي (Binary, Decimal, Octal, Hex) بكل طرقه العلمية
+        //  2. مقررات الملف الأول (2222222222.html): الخوارزميات (L1-L4) ولغة C++ (L1-L5)
+        //  3. مقررات الملف الثاني (11111111111111111.html): مبادئ الذكاء الاصطناعي، أساسيات الحاسوب، والرياضيات الهندسية
+        //  4. بنك الأسئلة الشامل (EXAM_QUESTIONS_BANK) للتعاريف والمصطلحات والمسائل الرياضية والبرمجية
+        // =========================================================================================
+        const LECTURES_DATABASE = [
+            // =================================================================================
+            // المقرر الأول: الأنظمة العددية البرمجية والتحويل الرقمي (Digital Number Systems)
+            // =================================================================================
+            {
+                id: "course-numsys",
+                stage: "المرحلة الأولى • الأساس الرقمي للبرمجة",
+                subjectNameAr: "الأنظمة العددية البرمجية والتحويل الرقمي",
+                subjectNameEn: "Digital Number Systems & Multi-Method Conversions",
+                topics: [
+                    {
+                        titleAr: "المفاهيم التأسيسية للأنظمة العددية (Binary, Decimal, Octal, Hexadecimal)",
+                        titleEn: "Foundational Concepts of Positional Number Systems & Radix",
+                        sourceFile: "د. بايت — قسم الذكاء الاصطناعي",
+                        pages: "المحاضرة 1",
+                        summaryAr: "شرح أكاديمي معمق لمفهوم النظام العددي الموضعي (Positional System)، الأساس (Radix)، الوزن الموضعي (Positional Weight)، والأنظمة الأربعة المعتمدة في علوم الحاسوب ولغة C++.",
+                        interactiveWidgetId: "widget-numsys-converter",
+                        sections: [
+                            {
+                                page: "تعريف 1",
+                                headingAr: "ما هو النظام العددي الموضعي (Positional Number System) والأساس (Radix)؟",
+                                headingEn: "Positional Number System, Radix (Base) & Positional Weight",
+                                ar: "النظام العددي الموضعي هو نظام لتمثيل الأعداد تعتمد فيه قيمة كل خانة (Digit) على عاملين: قيمة الرقم نفسه، وموقعه (خانته) داخل العدد. يُعرف الأساس (Radix أو Base ويرمز له بـ b) بأنه إجمالي عدد الرموز الفريدة المسموح باستخدامها في ذلك النظام (من 0 إلى b-1). ويُحسب الوزن الموضعي لكل خانة بالصيغة الرياضية: Weight = b^i حيث (i) هو ترتيب الخانة (يبدأ من 0 للجزء الصحيح نحو اليسار، ومن -1 للجزء الكسري نحو اليمين).",
+                                en: "A Positional Number System represents numbers where the value of each digit depends on both the digit itself and its position. The Radix (Base, b) is the total count of unique symbols used (0 to b-1). The Positional Weight of each position i is given by b^i (starting at i=0 for integers moving left, and i=-1 for fractions moving right).",
+                                interlinear: [
+                                    { en: "In a positional system,", ar: "في النظام الموضعي،" },
+                                    { en: "each digit's value", ar: "قيمة كل خانة" },
+                                    { en: "depends on", ar: "تعتمد على" },
+                                    { en: "its position (i)", ar: "موقعها (i)" },
+                                    { en: "and the Radix (b),", ar: "والأساس (b)،" },
+                                    { en: "with weight = b^i.", ar: "بوزن يساوي b^i." }
+                                ],
+                                mathMethodsHtml: `
+                                    <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm">
+                                        <table class="w-full text-right border-collapse">
+                                            <thead>
+                                                <tr class="bg-indigo-600 text-white">
+                                                    <th class="p-3">النظام العددي (System)</th>
+                                                    <th class="p-3">الأساس (Radix)</th>
+                                                    <th class="p-3">الرموز المسموحة (Symbols)</th>
+                                                    <th class="p-3">التمثيل في C++</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="divide-y divide-slate-200 dark:divide-slate-800 bg-slate-50 dark:bg-slate-800/50">
+                                                <tr><td class="p-3 font-bold text-sky-500">1. Binary (الثنائي)</td><td class="p-3 font-mono font-bold">b = 2</td><td class="p-3 font-mono" dir="ltr">{ 0, 1 } (Bits)</td><td class="p-3 font-mono text-emerald-500" dir="ltr">0b101010</td></tr>
+                                                <tr><td class="p-3 font-bold text-emerald-500">2. Octal (الثماني)</td><td class="p-3 font-mono font-bold">b = 8</td><td class="p-3 font-mono" dir="ltr">{ 0, 1, 2, 3, 4, 5, 6, 7 }</td><td class="p-3 font-mono text-emerald-500" dir="ltr">052 (يبدأ بصفر)</td></tr>
+                                                <tr><td class="p-3 font-bold text-amber-500">3. Decimal (العشري)</td><td class="p-3 font-mono font-bold">b = 10</td><td class="p-3 font-mono" dir="ltr">{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 }</td><td class="p-3 font-mono text-emerald-500" dir="ltr">42</td></tr>
+                                                <tr><td class="p-3 font-bold text-purple-500">4. Hexadecimal (السداسي عشر)</td><td class="p-3 font-mono font-bold">b = 16</td><td class="p-3 font-mono" dir="ltr">{ 0..9, A=10, B=11, C=12, D=13, E=14, F=15 }</td><td class="p-3 font-mono text-emerald-500" dir="ltr">0x2A</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                `,
+                                deepNoteAr: "نكتة مبرمجين شهيرة: يوجد في العالم (10) أنواع من البشر فقط؛ من يفهم النظام الثنائي، ومن لا يفهمه! لأن 10 بالنظام الثنائي (10₂) تساوي 2 بالعشري! وتذكر أن في النظام الثماني (Octal) لا وجود للرقمين 8 أو 9 أبداً (العدد 89₈ خطأ رياضي فادح!).",
+                                deepNoteEn: "Classic CS Joke: There are only 10 types of people in the world: those who understand binary, and those who don't! (Because 10₂ = 2₁₀)."
+                            },
+                            {
+                                page: "تعريف 2",
+                                headingAr: "البت (Bit)، النيبل (Nibble)، البايت (Byte)، والبت الأكثر/الأقل أهمية (MSB & LSB)",
+                                headingEn: "Bit, Nibble, Byte, Most Significant Bit (MSB) & Least Significant Bit (LSB)",
+                                ar: "البت (Bit - Binary Digit) هو أصغر وحدة تخزين بيانات في الحاسوب ويحمل إما 0 (إطفاء/جهد منخفض) أو 1 (تشغيل/جهد مرتفع). كل 4 بتات تُسمى Nibble (وتقابل خانة واحدة بالنظام السداسي عشر لأن 2⁴ = 16)، وكل 8 بتات تُسمى Byte. البت الموجود في أقصى اليسار يُسمى MSB (Most Significant Bit) لأنه يمتلك أعلى وزن أسي، والبت في أقصى اليمين يُسمى LSB (Least Significant Bit) لأنه يمتلك أقل وزن أسي (2⁰ = 1) وهو الذي يحدد كون العدد زوجياً (0) أو فردياً (1).",
+                                en: "A Bit (Binary Digit) is the smallest unit of data (0 or 1). 4 bits form a Nibble (representing one Hex digit since 2⁴=16), and 8 bits form a Byte. The leftmost bit is the MSB (highest weight), and the rightmost bit is the LSB (lowest weight 2⁰=1, determining even vs. odd).",
+                                deepNoteAr: "قاعدة ذهبية للامتحان: إذا كان البت الأيمن (LSB) يساوي 1 فالعدد فردي (Odd) حتماً، وإذا كان يساوي 0 فالعدد زوجي (Even) حتماً دون الحاجة لحساب باقي الرقم! مثلاً: 11010110₂ ينتهي بـ 0 إذن هو زوجي فوراً.",
+                                deepNoteEn: "Golden Exam Rule: If LSB == 1, the binary number is ALWAYS Odd; if LSB == 0, it is ALWAYS Even!"
+                            }
+                        ]
+                    },
+                    {
+                        titleAr: "التحويل من النظام العشري (Decimal) إلى الثنائي والثماني والسداسي عشر (بكل الطرق العلمية)",
+                        titleEn: "Converting Decimal (Base 10) to Binary, Octal & Hexadecimal (All Scientific Methods)",
+                        sourceFile: "د. بايت — قسم الذكاء الاصطناعي",
+                        pages: "المحاضرة 2",
+                        summaryAr: "دراسة معمقة لجميع الطرق الرياضية للتحويل من النظام العشري: 1) طريقة القسمة المتكررة على الأساس وأخذ الباقي، 2) طريقة جمع الأوزان وطرح قوى الأساس، 3) طريقة الضرب المتكرر لتحويل الكسور العشرية.",
+                        interactiveWidgetId: "widget-numsys-converter",
+                        sections: [
+                            {
+                                page: "الطريقة 1 و 2",
+                                headingAr: "التحويل من العشري إلى الثنائي والثماني والسداسي عشر (للأعداد الصحيحة)",
+                                headingEn: "Decimal-to-Any-Base Conversion: Repeated Division vs. Sum-of-Weights Method",
+                                ar: "لتحويل أي عدد صحيح عشري إلى أي أساس (b = 2, 8, 16) نمتلك طريقتين علميتين دقيقتين: الطريقة الأولى هي القسمة المتكررة على الأساس (Repeated Division-by-Radix) حيث نقسم العدد الصحيح على b ونسجل الباقي (Remainder) في كل خطوة حتى يصبح ناتج القسمة صفراً، ثم نقرأ البواقي من الأسفل إلى الأعلى (من آخر باقٍ إلى أول باقٍ). الطريقة الثانية هي طريقة الأوزان وطرح قوى الأساس (Sum-of-Weights / Powers Subtraction) وهي الأسرع ذهنياً للنظام الثنائي حيث نكتب أوزان قوى الاثنين (128, 64, 32, 16, 8, 4, 2, 1) ونضع 1 تحت الأوزان التي مجموعها يساوي العدد المطلوب و0 تحت البقية.",
+                                en: "To convert a decimal integer to base b (2, 8, or 16), we use two scientific methods: Method 1 (Repeated Division-by-Radix): repeatedly divide the quotient by b, recording remainders until quotient = 0, then read remainders bottom-to-top. Method 2 (Sum-of-Weights): decompose the number into powers of b (e.g., 64, 32, 16, 8, 4, 2, 1) and place 1s under used weights.",
+                                mathMethodsHtml: `
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                                        <div class="p-4 rounded-2xl bg-indigo-500/5 border border-indigo-500/25 space-y-2">
+                                            <div class="font-extrabold text-indigo-500">مثال محلول (1): تحويل 45₁₀ إلى ثنائي (Binary) بالطريقتين</div>
+                                            <div class="font-mono text-xs space-y-1 bg-slate-950 text-emerald-300 p-3 rounded-xl" dir="ltr">
+                                                <div class="text-amber-300 font-bold">// Method 1: Repeated Division by 2</div>
+                                                <div>45 ÷ 2 = 22  (Rem = 1) &larr; LSB</div>
+                                                <div>22 ÷ 2 = 11  (Rem = 0)</div>
+                                                <div>11 ÷ 2 = 5   (Rem = 1)</div>
+                                                <div>5  ÷ 2 = 2   (Rem = 1)</div>
+                                                <div>2  ÷ 2 = 1   (Rem = 0)</div>
+                                                <div>1  ÷ 2 = 0   (Rem = 1) &larr; MSB</div>
+                                                <div class="text-white font-bold pt-1">Read Bottom-to-Top: 45₁₀ = 101101₂</div>
+                                            </div>
+                                            <div class="font-mono text-xs bg-slate-950 text-sky-300 p-3 rounded-xl" dir="ltr">
+                                                <div class="text-amber-300 font-bold">// Method 2: Sum of Powers of 2</div>
+                                                <div>Weights:  32 | 16 | 8 | 4 | 2 | 1</div>
+                                                <div>45 = 32 + 8 + 4 + 1</div>
+                                                <div>Bits:      1 |  0 | 1 | 1 | 0 | 1  &rArr; 101101₂</div>
+                                            </div>
+                                        </div>
+
+                                        <div class="p-4 rounded-2xl bg-purple-500/5 border border-purple-500/25 space-y-2">
+                                            <div class="font-extrabold text-purple-500">مثال محلول (2): تحويل 430₁₀ إلى ثماني (Octal) وسداسي عشر (Hex)</div>
+                                            <div class="font-mono text-xs space-y-1 bg-slate-950 text-amber-200 p-3 rounded-xl" dir="ltr">
+                                                <div class="text-sky-300 font-bold">// To Octal (Divide by 8):</div>
+                                                <div>430 ÷ 8 = 53  (Rem = 6)</div>
+                                                <div>53  ÷ 8 = 6   (Rem = 5)</div>
+                                                <div>6   ÷ 8 = 0   (Rem = 6) &rArr; 656₈</div>
+                                                <div class="text-pink-300 font-bold pt-2">// To Hexadecimal (Divide by 16):</div>
+                                                <div>430 ÷ 16 = 26 (Rem = 14 &rarr; E)</div>
+                                                <div>26  ÷ 16 = 1  (Rem = 10 &rarr; A)</div>
+                                                <div>1   ÷ 16 = 0  (Rem = 1  &rarr; 1) &rArr; 1AE₁₆</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `,
+                                deepNoteAr: "انتبه! في النظام السداسي عشر (Hex)، إذا كان باقي القسمة على 16 هو 10 نكتبه A، و11 نكتبه B، و12 نكتبه C، و13 نكتبه D، و14 نكتبه E، و15 نكتبه F. لا تكتب أبداً (11414) بل اكتب (1AE)!",
+                                deepNoteEn: "Warning: In Hexadecimal, remainders 10..15 MUST be replaced by letters A..F! Never write 11414 instead of 1AE."
+                            },
+                            {
+                                page: "الطريقة 3",
+                                headingAr: "تحويل الكسور العشرية (Fractional Decimal) بالضرب المتكرر في الأساس",
+                                headingEn: "Converting Fractional Decimal Numbers via Repeated Multiplication",
+                                ar: "لتحويل الجزء الكسري (بعد الفاصلة العشرية) من النظام العشري إلى أي أساس (b)، نضرب الجزء الكسري فقط في الأساس (b)، ونستخرج الجزء الصحيح (Integer Part) من الناتج في كل خطوة، ثم نكرر الضرب على الجزء الكسري المتبقي حتى يصبح صفراً أو نصل للدقة المطلوبة، وتُقرأ الأجزاء الصحيحة المستخرجة من الأعلى إلى الأسفل (عكس القسمة!).",
+                                en: "To convert a fractional decimal part to base b, repeatedly multiply ONLY the fractional part by b, extract the integer part at each step, and read the extracted integers TOP-TO-BOTTOM.",
+                                mathMethodsHtml: `
+                                    <div class="p-4 rounded-2xl bg-slate-950 text-emerald-300 font-mono text-xs space-y-1" dir="ltr">
+                                        <div class="text-amber-300 font-bold">// Example: Convert 0.625₁₀ to Binary (Multiply by 2)</div>
+                                        <div>0.625 × 2 = 1.25  &rarr; Integer Part = <strong class="text-white">1</strong> (MSB of fraction)</div>
+                                        <div>0.25  × 2 = 0.50  &rarr; Integer Part = <strong class="text-white">0</strong></div>
+                                        <div>0.50  × 2 = 1.00  &rarr; Integer Part = <strong class="text-white">1</strong> (Fraction is now 0.00, Stop!)</div>
+                                        <div class="text-sky-300 font-bold pt-1">Read Top-to-Bottom: 0.625₁₀ = 0.101₂ (Check: 1×0.5 + 0×0.25 + 1×0.125 = 0.625)</div>
+                                    </div>
+                                `,
+                                deepNoteAr: "تذكر القاعدة الذهبية للاتجاهات: في القسمة (للأعداد الصحيحة) نقرأ البواقي من الأسفل إلى الأعلى (Bottom-to-Top)، أما في الضرب (للكسور) فنقرأ الأجزاء الصحيحة من الأعلى إلى الأسفل (Top-to-Bottom)!",
+                                deepNoteEn: "Direction Memory Trick: Division (Integers) = Bottom-to-Top; Multiplication (Fractions) = Top-to-Bottom!"
+                            }
+                        ]
+                    },
+                    {
+                        titleAr: "التحويل إلى النظام العشري والتحويل المباشر بين الثنائي والثماني والسداسي عشر",
+                        titleEn: "Base-to-Decimal (Expansion & Horner's Method) & Direct Bit-Grouping (Binary ↔ Octal ↔ Hex)",
+                        sourceFile: "د. بايت — قسم الذكاء الاصطناعي",
+                        pages: "المحاضرة 3",
+                        summaryAr: "شرح الطريقتين العلميتين للتحويل إلى العشري (مفكوك الأوزان الأسية وطريقة هورنر للضرب المتداخل)، بالإضافة إلى طريقة التجميع المباشر للبتات (3 بتات للثماني، 4 بتات للسداسي عشر) والتحويل بين الثماني والسداسي عشر.",
+                        interactiveWidgetId: "widget-numsys-converter",
+                        sections: [
+                            {
+                                page: "إلى العشري",
+                                headingAr: "التحويل من أي نظام إلى النظام العشري: 1) مفكوك الأوزان 2) طريقة هورنر (Horner's Rule)",
+                                headingEn: "Converting Any Base to Decimal: Positional Expansion vs. Horner's Nested Multiplication",
+                                ar: "للتحويل من أي أساس (b) إلى النظام العشري (Base 10) لدينا طريقتان علميتان: الطريقة الأولى هي مفكوك الأوزان الأسية حيث نضرب كل خانة في وزنها الموضعي (d_i × b^i) ثم نجمع النواتج. الطريقة الثانية هي طريقة هورنر للضرب المتداخل (Horner's Method) وهي خوارزمية حاسوبية سريعة تبدأ بأخذ الخانة اليسرى الأولى وضربها في الأساس b ثم جمع الخانة التالية وهكذا بالتكرار دون الحاجة لحساب الأسس الكبيرة.",
+                                en: "To convert from any base b to Decimal: Method 1 (Positional Expansion) sums each digit multiplied by b^i. Method 2 (Horner's Nested Multiplication) starts from the leftmost digit, multiplies by b, adds the next digit, and repeats—avoiding large exponent computations.",
+                                mathMethodsHtml: `
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                                        <div class="p-4 rounded-2xl bg-slate-950 text-sky-300 font-mono space-y-1.5" dir="ltr">
+                                            <div class="text-amber-300 font-bold">// Example: Convert 2B3₁₆ to Decimal</div>
+                                            <div class="text-white font-bold">Method 1 (Positional Expansion):</div>
+                                            <div>2B3₁₆ = (2 × 16²) + (11 × 16¹) + (3 × 16⁰)</div>
+                                            <div>      = (2 × 256) + (11 × 16) + (3 × 1)</div>
+                                            <div>      = 512 + 176 + 3 = <strong class="text-emerald-400">691₁₀</strong></div>
+                                        </div>
+                                        <div class="p-4 rounded-2xl bg-slate-950 text-purple-300 font-mono space-y-1.5" dir="ltr">
+                                            <div class="text-amber-300 font-bold">// Method 2 (Horner's Nested Rule):</div>
+                                            <div>2B3₁₆ = ((2 × 16) + 11) × 16 + 3</div>
+                                            <div>Step 1: (2 × 16) + 11 = 32 + 11 = 43</div>
+                                            <div>Step 2: (43 × 16) + 3 = 688 + 3 = <strong class="text-emerald-400">691₁₀</strong></div>
+                                        </div>
+                                    </div>
+                                `,
+                                deepNoteAr: "طريقة هورنر (Horner's Rule) هي الطريقة المفضلة لدى المترجمات (Compilers) عند قراءة الأرقام النصية وتحويلها إلى أعداد صحيحة في الذاكرة لأنها تحتاج عمليات ضرب أقل!",
+                                deepNoteEn: "Horner's Rule is used inside real C++ compilers to parse string literals into integers because it minimizes multiplications!"
+                            },
+                            {
+                                page: "التجميع المباشر",
+                                headingAr: "التحويل المباشر: الثنائي ↔ الثماني (3 بتات) والثنائي ↔ السداسي عشر (4 بتات) والثماني ↔ السداسي عشر",
+                                headingEn: "Direct Bit-Grouping: Binary ↔ Octal (3-Bit), Binary ↔ Hex (4-Bit) & Octal ↔ Hex",
+                                ar: "بما أن 8 = 2³ فإن كل خانة ثمانية (Octal) تكافئ تماماً 3 بتات ثنائية (أوزانها 4-2-1). وبما أن 16 = 2⁴ فإن كل خانة سداسية عشر (Hex) تكافئ تماماً 4 بتات ثنائية (أوزانها 8-4-2-1). عند التحويل من الثنائي نُقسّم العدد إلى مجموعات بدءاً من الفاصلة العشرية (نحو اليسار للجزء الصحيح ونحو اليمين للجزء الكسري) ونكمل النقص بأصفار على الأطراف. وللتحويل بين الثماني والسداسي عشر (Octal ↔ Hex) نستخدم النظام الثنائي كجسر (Bridge): نحول الثماني إلى 3 بتات ثنائية، ثم نعيد تجميع البتات إلى مجموعات من 4 بتات للحصول على السداسي عشر!",
+                                en: "Since 8 = 2³, 1 Octal digit = 3 Binary bits (weights 4-2-1). Since 16 = 2⁴, 1 Hex digit = 4 Binary bits (weights 8-4-2-1). Group bits outward from the radix point (pad outer ends with 0s). To convert Octal ↔ Hex, use Binary as an intermediate bridge (3-bit groups ↔ 4-bit groups).",
+                                mathMethodsHtml: `
+                                    <div class="p-4 rounded-2xl bg-slate-950 text-emerald-300 font-mono text-xs space-y-2" dir="ltr">
+                                        <div class="text-amber-300 font-bold">// Example: Convert 375₈ (Octal) to Hexadecimal (Base 16) via Binary Bridge</div>
+                                        <div>Step 1 (Octal &rarr; 3-bit Binary):  3 = 011 | 7 = 111 | 5 = 101  &rArr; 011111101₂</div>
+                                        <div>Step 2 (Regroup into 4-bit from right): 0 | 1111 | 1101 &rarr; pad left: 0000 | 1111 | 1101</div>
+                                        <div>Step 3 (4-bit Binary &rarr; Hex): 0000 = 0, 1111 = 15 (F), 1101 = 13 (D) &rArr; <strong class="text-white">FD₁₆</strong></div>
+                                    </div>
+                                `,
+                                deepNoteAr: "خدعة ذكية: عند إضافة أصفار لإكمال المجموعات، في الجزء الصحيح نضيف الأصفار على أقصى اليسار (لأنها لا تغير القيمة)، أما في الجزء الكسري فنضيف الأصفار على أقصى اليمين!",
+                                deepNoteEn: "Padding Trick: Pad zeros on the far LEFT for integer parts, and on the far RIGHT for fractional parts!"
+                            }
+                        ]
+                    }
+                ]
+            },
+
+            // =================================================================================
+            // المقرر الثاني (من الملف 2222222222.html): الخوارزميات ومخططات الانسياب (L1 - L4)
+            // =================================================================================
+            {
+                id: "course-algo",
+                stage: "المرحلة الأولى • الكورس الأول (م. أيمن سعد)",
+                subjectNameAr: "الخوارزميات ومخططات الانسياب وتحليل التعقيد",
+                subjectNameEn: "Algorithms, Flowcharts & Complexity Analysis (L1–L4)",
+                topics: [
+                    {
+                        titleAr: "المحاضرة 1 و 2: مقدمة في البرمجة، مستويات اللغات، والبرمجيات",
+                        titleEn: "Lectures 1 & 2: Intro to Programming, High vs Low Level Languages & OS",
+                        sourceFile: "م. أيمن سعد — الخوارزميات (L1-L2)",
+                        pages: "المحاضرات 1 - 2",
+                        summaryAr: "تعريف البرمجة والبرنامج الحاسوبي، المقارنة التفصيلية بين اللغات عالية المستوى ومنخفضة المستوى، طبقات نظام التشغيل ووظائفه الأربع، وتفكيك المشكلات البرمجية (Problem Decomposition).",
+                        sections: [
+                            {
+                                page: "L1",
+                                headingAr: "البرمجة ومستويات لغات الحاسوب (High-Level vs. Low-Level)",
+                                headingEn: "Programming Concepts & Language Hierarchy",
+                                ar: "البرمجة (Programming) هي عملية كتابة تعليمات مرتبة خطوة بخطوة للحاسوب لتنفيذ مهمة محددة. تنقسم لغات البرمجة إلى: 1) لغات عالية المستوى (High-Level) قريبة من لغة الإنسان الإنجليزية وسهلة القراءة والنقل مثل C++ و Python. 2) لغات منخفضة المستوى (Low-Level) قريبة من عتاد المعالج وتشمل لغة الآلة (0 و 1) ولغة التجميع (Assembly).",
+                                en: "Programming is writing step-by-step instructions for a computer. Languages divide into High-Level (human-readable, portable, e.g., C++, Python) and Low-Level (hardware-dependent, e.g., Machine Language 0s/1s and Assembly).",
+                                interlinear: [
+                                    { en: "High-level languages", ar: "اللغات عالية المستوى" },
+                                    { en: "are close to human language", ar: "قريبة من لغة الإنسان" },
+                                    { en: "and portable across machines,", ar: "وقابلة للنقل بين الأجهزة،" },
+                                    { en: "while low-level languages", ar: "بينما اللغات منخفضة المستوى" },
+                                    { en: "control hardware directly.", ar: "تتحكم بالعتاد مباشرة." }
+                                ],
+                                deepNoteAr: "تذكر التسلسل الذهبي: الكود المصدري (Source Code) هو ما تكتبه أنت بيدك، والتنفيذ (Execution) هو قيام الحاسوب بتطبيق هذه الأوامر لإنتاج النتيجة (Result).",
+                                deepNoteEn: "Golden Sequence: Source Code (written by programmer) -> Translation -> Execution -> Result."
+                            },
+                            {
+                                page: "L2",
+                                headingAr: "نظام التشغيل ووظائفه الأربع وتفكيك المشكلات (Problem Decomposition)",
+                                headingEn: "Operating System 4 Pillars & Problem Decomposition",
+                                ar: "نظام التشغيل (OS) هو الوسيط البرمجي بين المستخدم والتطبيقات من جهة وبين العتاد المادي (Hardware) من جهة أخرى. وظائفه الأربع: إدارة العمليات (Process)، إدارة الذاكرة (Memory)، إدارة الملفات (File)، وإدارة الأجهزة (Device). وعند حل أي مشكلة برمجية نحدد 5 عناصر: الهدف، المستخدم، المدخلات، المخرجات، والقيود.",
+                                en: "An Operating System bridges applications and hardware via 4 functions: Process, Memory, File, and Device Management. Problem solving defines 5 elements: Goal, User, Inputs, Outputs, and Constraints.",
+                                deepNoteAr: "في الامتحان: لا نقبل المتطلبات الغامضة (Vague) مثل 'اصنع برنامج طلبة'، بل نحولها إلى متطلبات واضحة ومحددة (Clear) تحدد المدخلات والمخرجات بدقة!",
+                                deepNoteEn: "Never accept vague requirements in software engineering; convert them into clear, measurable inputs and outputs."
+                            }
+                        ]
+                    },
+                    {
+                        titleAr: "المحاضرة 3 و 4: أنواع البيانات، المتغيرات، والمخططات الانسيابية",
+                        titleEn: "Lectures 3 & 4: Data Types, Variables, Constants & Sequential Flowcharts",
+                        sourceFile: "م. أيمن سعد — الخوارزميات (L3-L4)",
+                        pages: "المحاضرات 3 - 4",
+                        summaryAr: "الفرق بين البيانات الرقمية والنصية، قواعد تسمية المتغيرات، الثوابت، والأشكال الهندسية القياسية للمخططات الانسيابية مع جدول التتبع الحي (Trace Table).",
+                        interactiveWidgetId: "widget-flowchart-tracer",
+                        sections: [
+                            {
+                                page: "L3",
+                                headingAr: "البيانات الرقمية مقابل النصية، التعيين (=)، وقواعد التسمية",
+                                headingEn: "Numeric vs. String Data, Assignment (=) & Naming Rules",
+                                ar: "البيانات الرقمية (Numeric) تشمل الأعداد الصحيحة (Integer) والعشرية (Float) وتُستخدم للعمليات الحسابية (25 + 5 = 30). أما البيانات النصية (String) فتُحاط بعلامتي اقتباس وجمعها يعني الدمج (\"25\" + \"5\" = \"255\"). علامة (=) تعني التعيين (تخزين القيمة في الذاكرة) وليس المساواة الرياضية.",
+                                en: "Numeric data supports arithmetic (25 + 5 = 30), while String data in quotes performs concatenation (\"25\" + \"5\" = \"255\"). The '=' operator means Assignment into RAM, not mathematical equality.",
+                                deepNoteAr: "قواعد تسمية المتغيرات في الامتحان: يُمنع البدء برقم (2students خطأ)، يُمنع وجود فراغ (total marks خطأ)، وتُمنع الكلمات المحجوزة (int, class خطأ). بينما student_name مقبول 100%.",
+                                deepNoteEn: "Naming rules: Cannot start with a digit, cannot contain spaces, and cannot be a reserved keyword."
+                            },
+                            {
+                                page: "L4",
+                                headingAr: "الأشكال القياسية للمخطط الانسيابي (Flowchart) وقواعده الخمس",
+                                headingEn: "Standard Flowchart Symbols & 5 Golden Rules",
+                                ar: "المخطط الانسيابي (Flowchart) هو تمثيل رسومي للخوارزمية يستخدم: 1) الشكل البيضوي (Terminator) للبداية والنهاية، 2) متوازي الأضلاع (Parallelogram) للإدخال والإخراج، 3) المستطيل (Rectangle) للمعالجة والعمليات الحسابية، 4) المعين (Diamond) لاتخاذ القرار الشرطي، 5) الأسهم (Flowlines) لتحديد اتجاه التنفيذ.",
+                                en: "A Flowchart visually models an algorithm using Oval (Start/End), Parallelogram (Input/Output), Rectangle (Process), Diamond (Decision), and Flowline arrows.",
+                                deepNoteAr: "أخطاء شائعة تحرمك من الدرجة الكاملة: استخدام المستطيل للإدخال/الإخراج بدل متوازي الأضلاع، أو نسيان شكل النهاية (End)، أو رسم أسهم متقاطعة عشوائياً!",
+                                deepNoteEn: "Exam warning: Always use a Parallelogram for Read/Print, never a Rectangle!"
+                            }
+                        ]
+                    }
+                ]
+            },
+
+            // =================================================================================
+            // المقرر الثالث (من الملفين 2222222222.html و 11111111111111111.html): لغة البرمجة C++
+            // =================================================================================
+            {
+                id: "course-cpp",
+                stage: "المرحلة الأولى • الكورس الأول (د. ثائر م. صاحب)",
+                subjectNameAr: "البرمجة المهيكلة بلغة C++ (من الصفر إلى المصفوفات)",
+                subjectNameEn: "Structured C++ Programming (Syntax, Operators, Loops & Arrays)",
+                topics: [
+                    {
+                        titleAr: "المحاضرة 1 و 2: هيكلية برنامج C++، تاريخ اللغة، وخطوات الترجمة والربط",
+                        titleEn: "C++ Lectures 1 & 2: Anatomy, History, File Extensions & Build Pipeline",
+                        sourceFile: "د. ثائر م. صاحب — C++ (L1-L2)",
+                        pages: "C++ L1 - L2",
+                        summaryAr: "الفرق بين C الإجرائية و C++ كائنية التوجه، تشريح دالة main، أوامر cout و cin، ملفات المشروع (.cpp, .h, .obj, .exe)، ومراحل الترجمة الخمس.",
+                        sections: [
+                            {
+                                page: "C++ L1",
+                                headingAr: "الفرق بين C و C++ وتشريح أول برنامج C++",
+                                headingEn: "C vs. C++ Paradigm & Program Structure",
+                                ar: "طوّر العالم Bjarne Stroustrup لغة C++ عام 1979 كامتداد للغة C. الفرق الجوهري هو أن C لغة إجرائية (Procedural) فقط، بينما تدعم C++ البرمجة كائنية التوجه (OOP). كل برنامج C++ يبدأ تنفيذه من الدالة الرئيسية int main() وتنتهي كل جملة برمجية بفاصلة منقوطة (;).",
+                                en: "Developed by Bjarne Stroustrup in 1979, C++ extends procedural C with Object-Oriented Programming (OOP). Execution starts at int main() and every statement ends with a semicolon (;).",
+                                codeTitle: "First C++ Program: I/O & New Lines",
+                                codeSnippet: `#include <iostream>
+using namespace std;
+
+int main() {
+    int age = 19;
+    cout << "Welcome to ATU AI Dept!\\n";
+    cout << "Student Age: " << age << endl;
+    return 0;
+}`,
+                                codeOutput: `Welcome to ATU AI Dept!
+Student Age: 19`,
+                                deepNoteAr: "تذكر: كائن الإخراج cout يستخدم معامل الإدراج (<<)، بينما كائن الإدخال cin يستخدم معامل الاستخراج (>>). ونسيان الفاصلة المنقوطة يسبب Syntax Error!",
+                                deepNoteEn: "cout uses insertion (<<), while cin uses extraction (>>)."
+                            },
+                            {
+                                page: "C++ L2",
+                                headingAr: "مراحل بناء برنامج C++ (Build Pipeline) وامتدادات الملفات",
+                                headingEn: "Compilation & Linking Pipeline & File Extensions",
+                                ar: "يمر برنامج C++ بـ 5 مراحل ليتحول إلى ملف تنفيذي: 1) الكود المصدري (.cpp)، 2) المعالج المسبق (Preprocessor) لتوسيع ملفات الترويسة (.h)، 3) المترجم (Compiler) للتحويل إلى ملف كائني (.obj / .o)، 4) الرابط (Linker) لدمج المكتبات (.lib / .dll)، 5) الملف التنفيذي النهائي (.exe).",
+                                en: "A C++ program goes through 5 stages: Source (.cpp) -> Preprocessor (#include .h) -> Compiler (.obj) -> Linker (.lib/.dll) -> Executable (.exe).",
+                                deepNoteAr: "تُصنف C++ كلغة عالية المستوى (High-Level) لدعمها التجريد والكائنات، وتُسمى أيضاً متوسطة المستوى (Middle-Level) لقدرتها على التحكم المباشر بالذاكرة والعتاد!",
+                                deepNoteEn: "C++ is both High-Level (OOP abstractions) and Middle-Level (direct low-level memory manipulation)."
+                            }
+                        ]
+                    },
+                    {
+                        titleAr: "المحاضرة 3 و 4: أنواع البيانات، العمليات البتية (Bitwise)، النصوص، والدوال الرياضية",
+                        titleEn: "C++ Lectures 3 & 4: Data Types, Bitwise Operators, Strings & <cmath>",
+                        sourceFile: "د. ثائر م. صاحب — C++ (L3-L4)",
+                        pages: "C++ L3 - L4",
+                        summaryAr: "أحجام أنواع البيانات في الذاكرة (Bytes)، العمليات البتية على مستوى البت، التعامل مع النصوص وفهرستها، ومكتبة الدوال الرياضية <cmath>.",
+                        interactiveWidgetId: "widget-cpp-bitwise",
+                        sections: [
+                            {
+                                page: "C++ L3",
+                                headingAr: "أنواع البيانات وأحجامها في RAM والعمليات البتية (Bitwise)",
+                                headingEn: "Data Type Memory Sizes & Bitwise Operators",
+                                ar: "تستهلك الأنواع الأساسية في C++ الأحجام التالية: int (4 بايت)، float (4 بايت بدقة 6 خانات عشرية)، double (8 بايت بدقة 15 خانة عشرية)، char (1 بايت)، bool (1 بايت). كما توفر C++ عمليات بتية تعمل على البتات مباشرة: AND (&)، OR (|)، XOR (^)، الإزاحة لليسار (<<)، والإزاحة لليمين (>>).",
+                                en: "C++ data sizes: int (4B), float (4B, 6 digits), double (8B, 15 digits), char (1B), bool (1B). Bitwise operators (&, |, ^, <<, >>) manipulate individual bits directly.",
+                                codeTitle: "Strings, Indexing & Bitwise Example",
+                                codeSnippet: `#include <iostream>
+#include <string>
+using namespace std;
+
+int main() {
+    string s = "Hello";
+    s[0] = 'G'; // تعديل الحرف الأول بالفهرس 0
+    cout << s << " (Length = " << s.length() << ")\\n";
+    cout << "5 & 7 = " << (5 & 7) << "\\n"; // 0101 & 0111 = 0101 (5)
+    return 0;
+}`,
+                                codeOutput: `Gello (Length = 5)
+5 & 7 = 5`,
+                                deepNoteAr: "تنبيه هام في C++: محاولة جمع رقم مع نص مثل (\"10\" + 20) يسبب خطأ ترجمة (Compile Error)! كما أن cin >> تتوقف عند أول مسافة (Space) وتقرأ الكلمة الأولى فقط.",
+                                deepNoteEn: "Adding an integer to a string (\"10\" + 20) causes a compile error in C++."
+                            },
+                            {
+                                page: "C++ L4",
+                                headingAr: "الدوال الرياضية (<cmath>) والجمل الشرطية والمعامل الثلاثي (Ternary)",
+                                headingEn: "<cmath> Functions, If-Else & Short-Hand Ternary Operator",
+                                ar: "تتضمن مكتبة <cmath> دوال رياضية جاهزة مثل sqrt(x) للجذر التربيعي، round(x) للتقريب، pow(x, y) للأس، و log(x). وللتحكم بالقرارات نستخدم if / else if / else أو المعامل الثلاثي المختصر: (condition) ? exprTrue : exprFalse.",
+                                en: "<cmath> provides sqrt, round, pow, log, sin, cos. Conditional branching uses if/else or the ternary operator: (cond) ? trueVal : falseVal.",
+                                codeTitle: "Ternary Operator & Math Functions",
+                                codeSnippet: `#include <iostream>
+#include <cmath>
+using namespace std;
+
+int main() {
+    int time = 20;
+    string greeting = (time < 18) ? "Good day." : "Good evening.";
+    cout << greeting << "\\n";
+    cout << "sqrt(64) = " << sqrt(64) << ", max(5,10) = " << max(5, 10);
+    return 0;
+}`,
+                                codeOutput: `Good evening.
+sqrt(64) = 8, max(5,10) = 10`
+                            }
+                        ]
+                    },
+                    {
+                        titleAr: "المحاضرة 5 و 6: جملة Switch، الحلقات التكرارية، break/continue، والمصفوفات",
+                        titleEn: "C++ Lectures 5 & 6: Switch, Loops, Break vs Continue & 1D/2D Arrays",
+                        sourceFile: "د. ثائر م. صاحب — C++ (L5-L6)",
+                        pages: "C++ L5 - L6",
+                        summaryAr: "الاختيار المتعدد switch، الفرق بين الحلقات الثلاث (for, while, do-while)، الفرق الجوهري بين break و continue، والمصفوفات أحادية وثنائية البعد.",
+                        sections: [
+                            {
+                                page: "C++ L5",
+                                headingAr: "الحلقات التكرارية والفرق الجوهري بين break و continue",
+                                headingEn: "Loops (for, while, do-while) & Break vs. Continue",
+                                ar: "حلقة while تفحص الشرط قبل التنفيذ، بينما do-while تنفذ الكود مرة واحدة على الأقل قبل فحص الشرط. داخل الحلقات: جملة break تُنهي الحلقة وتخرج منها فوراً، أما جملة continue فتتخطى الدورة الحالية فقط وتكمل باقي الدورات.",
+                                en: "while checks the condition first; do-while executes at least once before checking. break exits the loop immediately, whereas continue skips only the current iteration.",
+                                codeTitle: "Break vs Continue & 2D Matrix Diagonal Sum",
+                                codeSnippet: `#include <iostream>
+using namespace std;
+
+int main() {
+    for (int i = 0; i <= 6; i++) {
+        if (i == 3) continue; // يتخطى الرقم 3 فقط
+        if (i == 5) break;    // يتوقف نهائياً عند 5
+        cout << i << " ";
+    }
+    int mat[3][3] = {{1,2,3}, {4,5,6}, {7,8,9}};
+    int diag = 0;
+    for (int i = 0; i < 3; i++) diag += mat[i][i];
+    cout << "\\nMain Diagonal Sum = " << diag;
+    return 0;
+}`,
+                                codeOutput: `0 1 2 4 
+Main Diagonal Sum = 15`,
+                                deepNoteAr: "في المصفوفات الثنائية المربعة mat[N][N]، تقع عناصر القطر الرئيسي (Main Diagonal) دائماً عندما يتساوى دليل الصف مع دليل العمود (i == j).",
+                                deepNoteEn: "Main diagonal elements of a 2D square array satisfy row == col (i == j)."
+                            }
+                        ]
+                    }
+                ]
+            },
+
+            // =================================================================================
+            // المقرر الرابع (من الملف 11111111111111111.html): مبادئ الذكاء الاصطناعي
+            // =================================================================================
+            {
+                id: "course-ai",
+                stage: "المرحلة الأولى • التخصص الدقيق",
+                subjectNameAr: "مبادئ الذكاء الاصطناعي والوكلاء الأذكياء (AI & PEAS)",
+                subjectNameEn: "Principles of Artificial Intelligence & Intelligent Agents",
+                topics: [
+                    {
+                        titleAr: "المناهج الأربعة للذكاء الاصطناعي واختبار تورنغ وإطار PEAS",
+                        titleEn: "The 4 Approaches to AI, Turing Test, Rational Agents & PEAS Framework",
+                        sourceFile: "مبادئ الذكاء الاصطناعي — Ch 1 & Ch 2",
+                        pages: "AI L1 - L2",
+                        summaryAr: "تعريف الذكاء الاصطناعي، المناهج الأربعة لـ Russell & Norvig، اختبار تورنغ (Turing Test)، مفهوم الوكيل العقلاني (Rational Agent)، إطار PEAS، وخصائص بيئات العمل السبع.",
+                        interactiveWidgetId: "widget-ai-vacuum",
+                        sections: [
+                            {
+                                page: "AI Ch1",
+                                headingAr: "المناهج الأربعة للذكاء الاصطناعي (The Four Approaches to AI)",
+                                headingEn: "Thinking/Acting Humanly vs. Thinking/Acting Rationally",
+                                ar: "يُعرّف الذكاء الاصطناعي عبر 4 مناهج: 1) التفكير كالإنسان (Thinking Humanly - النمذجة المعرفية)، 2) التصرف كالإنسان (Acting Humanly - اختبار تورنغ 1950 ويتطلب NLP وتمثيل المعرفة والاستدلال وتعلم الآلة)، 3) التفكير بعقلانية (Thinking Rationally - قوانين المنطق)، 4) التصرف بعقلانية (Acting Rationally - الوكيل العقلاني الذي يعظّم الأداء المتوقع).",
+                                en: "AI is defined via 4 approaches: Thinking Humanly (Cognitive Modeling), Acting Humanly (Turing Test), Thinking Rationally (Laws of Thought), and Acting Rationally (Rational Agent maximizing expected performance).",
+                                interlinear: [
+                                    { en: "A Rational Agent", ar: "الوكيل العقلاني" },
+                                    { en: "acts to achieve", ar: "يتصرف لتحقيق" },
+                                    { en: "the best expected outcome", ar: "أفضل نتيجة متوقعة" },
+                                    { en: "given available percepts.", ar: "بناءً على الإدراكات المتاحة." }
+                                ],
+                                deepNoteAr: "انتبه للفرق: العقلانية (Rationality) تعني تعظيم الأداء المتوقع بناءً على المعلومات المتاحة فقط، وليست الإحاطة بالغيب (Omniscience)!",
+                                deepNoteEn: "Rationality maximizes expected performance; it is NOT omniscience (knowing actual future outcomes)."
+                            },
+                            {
+                                page: "AI Ch2",
+                                headingAr: "الوكيل الذكي وإطار PEAS وهياكل الوكلاء الخمسة",
+                                headingEn: "Agent = Architecture + Program, PEAS & 5 Agent Architectures",
+                                ar: "الوكيل الذكي (Agent) يدرك البيئة عبر الحساسات (Sensors) ويؤثر فيها عبر المشغلات (Actuators). يُوصف أي وكيل بإطار PEAS: مقياس الأداء (Performance)، البيئة (Environment)، المشغلات (Actuators)، والحساسات (Sensors). وتتدرج هياكل الوكلاء إلى 5 أنواع: Simple Reflex، Model-Based، Goal-Based، Utility-Based، و Learning Agent.",
+                                en: "An Agent perceives via Sensors and acts via Actuators (Agent = Architecture + Program), specified by PEAS (Performance, Environment, Actuators, Sensors). The 5 architectures are Simple Reflex, Model-Based, Goal-Based, Utility-Based, and Learning Agent."
+                            }
+                        ]
+                    }
+                ]
+            },
+
+            // =================================================================================
+            // المقرر الخامس (من الملف 11111111111111111.html): أساسيات الحاسوب والرياضيات الهندسية
+            // =================================================================================
+            {
+                id: "course-cf-math",
+                stage: "المرحلة الأولى • الأساسيات والرياضيات",
+                subjectNameAr: "أساسيات الحاسوب والمصفوفات وقاعدة كرامر",
+                subjectNameEn: "Computer Fundamentals, Matrices, Sarrus & Cramer's Rule",
+                topics: [
+                    {
+                        titleAr: "أجزاء الحاسبة، الذاكرة (RAM/ROM)، برامج الترجمة، والمصفوفات وكرامر",
+                        titleEn: "Hardware, Compilers vs Interpreters, Matrices, Sarrus & Cramer's Rule",
+                        sourceFile: "م.م. إسراء منعم & م. أيمن سعد",
+                        pages: "CF & Math",
+                        summaryAr: "مقارنة RAM و ROM و Cache، الفرق بين المترجم (Compiler) والمفسر (Interpreter)، معادلة تعلم الآلة، ضرب المصفوفات، قاعدة ساروس للمحددات 3×3، وقاعدة كرامر.",
+                        interactiveWidgetId: "widget-math-cramer",
+                        sections: [
+                            {
+                                page: "CF L1-L3",
+                                headingAr: "الذاكرة، برامج الترجمة (Compiler vs. Interpreter)، وتعلم الآلة",
+                                headingEn: "Memory Hierarchy, Language Translators & ML Paradigm",
+                                ar: "ذاكرة RAM متطايرة (Volatile) للقراءة والكتابة السريعة، بينما ROM غير متطايرة وتحتوي برنامج الإقلاع (BIOS). المترجم (Compiler مثل C++) يترجم البرنامج كاملاً دفعة واحدة إلى ملف تنفيذي، بينما المفسر (Interpreter مثل Python) ينفذ الكود سطراً بسطر. وفي تعلم الآلة (ML) نُدخل البيانات والمخرجات ليستنتج النموذج القواعد تلقائياً (Data + Output -> Model).",
+                                en: "RAM is volatile working memory; ROM is non-volatile firmware. A Compiler translates the whole program at once, while an Interpreter executes line-by-line. Machine Learning learns rules from Data + Output.",
+                                deepNoteAr: "الفرق الذهبي: البرمجة التقليدية = (بيانات + قواعد برمجية -> مخرجات)، أما تعلم الآلة = (بيانات + مخرجات -> نموذج/قواعد)!",
+                                deepNoteEn: "Traditional Programming: Data + Rules -> Output. Machine Learning: Data + Output -> Rules/Model."
+                            },
+                            {
+                                page: "Math M1-M2",
+                                headingAr: "المصفوفات، قاعدة ساروس للمحددات (3×3)، وقاعدة كرامر (Cramer's Rule)",
+                                headingEn: "Matrix Multiplication, Sarrus' Rule & Cramer's Linear System Solver",
+                                ar: "لضرب مصفوفة A(m×k) في B(k×n) يجب أن يتساوى عدد أعمدة الأولى مع صفوف الثانية (k == k)، والضرب غير إبدالي (AB ≠ BA). ولحل نظام المعادلات الخطية AX = b بقاعدة كرامر: نحسب محدد المعاملات Δ = det(A)، وإذا كان Δ ≠ 0 فإن x = Δ₁/Δ و y = Δ₂/Δ و z = Δ₃/Δ.",
+                                en: "Matrix product A(m×k)·B(k×n) requires inner dimensions k == k and is non-commutative (AB ≠ BA). In Cramer's Rule, if Δ = det(A) ≠ 0, then x = Δ₁/Δ, y = Δ₂/Δ, z = Δ₃/Δ."
+                            }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // =========================================================================================
+        //  بنك الأسئلة الجامعي الشامل (التعاريف والمصطلحات + المسائل الرياضية والبرمجية)
+        // =========================================================================================
+        const EXAM_QUESTIONS_BANK = [
+            // --- 1. قسم الأنظمة العددية والتحويل الرقمي (تعاريف + مسائل) ---
+            {
+                id: "q-ns-def-1",
+                categoryId: "course-numsys",
+                categoryLabel: "الأنظمة العددية والتحويل",
+                qType: "definitions",
+                qAr: "1. ما هو التعريف العلمي الدقيق للأساس (Radix / Base) في أي نظام عددي موضعي؟",
+                qEn: "What is the exact scientific definition of the Radix (Base) in a positional number system?",
+                options: [
+                    "إجمالي عدد الرموز الفريدة المسموح باستخدامها في النظام (من 0 إلى b-1)",
+                    "أكبر رقم يمكن كتابته في خانة واحدة فقط",
+                    "عدد البتات الموجودة في الذاكرة العشوائية RAM",
+                    "الباقي الناتج عن قسمة العدد على 10 دائماً"
+                ],
+                correct: 0,
+                expAr: "الأساس (Radix, b) هو عدد الرموز الفريدة المستخدمة في النظام العددي، وتتراوح قيم الخانة الواحدة من 0 إلى (b - 1). ففي الثماني (b=8) الرموز هي 0..7.",
+                expEn: "The Radix (b) is the total number of unique digits in the system, ranging from 0 to b-1."
+            },
+            {
+                id: "q-ns-def-2",
+                categoryId: "course-numsys",
+                categoryLabel: "الأنظمة العددية والتحويل",
+                qType: "definitions",
+                qAr: "2. ماذا يُسمى البت الموجود في أقصى اليمين (LSB) وما وظيفته الرياضية الفورية؟",
+                qEn: "What is the rightmost bit called (LSB) and what does it immediately indicate?",
+                options: [
+                    "Most Significant Bit ويحدد إشارة العدد",
+                    "Least Significant Bit (وزنه 2⁰=1) ويحدد كون العدد زوجياً (0) أو فردياً (1)",
+                    "Nibble ويمثل 4 بايتات كاملة",
+                    "Sign Bit ويساوي دائماً 16"
+                ],
+                correct: 1,
+                expAr: "البت الأقل أهمية (LSB - Least Significant Bit) يقع في أقصى اليمين ووزنه 2⁰ = 1؛ فإذا كان 1 فالعدد فردي حتماً، وإذا كان 0 فالعدد زوجي حتماً.",
+                expEn: "The Least Significant Bit (LSB) has weight 2⁰ = 1; 1 means Odd and 0 means Even."
+            },
+            {
+                id: "q-ns-def-3",
+                categoryId: "course-numsys",
+                categoryLabel: "الأنظمة العددية والتحويل",
+                qType: "definitions",
+                qAr: "3. أي من الأعداد التالية يُعد تمثيلاً غير صالح (Invalid) في النظام الثماني (Octal - Base 8)؟",
+                qEn: "Which of the following numbers is an INVALID representation in the Octal (Base 8) system?",
+                options: ["705₈", "124₈", "389₈", "777₈"],
+                correct: 2,
+                expAr: "النظام الثماني (Base 8) يسمح فقط بالأرقام من 0 إلى 7. وجود الرقمين 8 و 9 في (389₈) يجعله غير صالح رياضياً!",
+                expEn: "Octal (Base 8) only allows digits 0 through 7; digits 8 and 9 do not exist in Octal."
+            },
+            {
+                id: "q-ns-math-1",
+                categoryId: "course-numsys",
+                categoryLabel: "الأنظمة العددية والتحويل",
+                qType: "math_code",
+                qAr: "4. ما هو المكافئ الثنائي (Binary) للعدد العشري 45₁₀؟",
+                qEn: "What is the Binary equivalent of the Decimal number 45₁₀?",
+                options: ["101101₂", "110101₂", "101011₂", "100111₂"],
+                correct: 0,
+                expAr: "بطريقة الأوزان: 45 = 32 + 8 + 4 + 1 = 2⁵ + 2³ + 2² + 2⁰ = 101101₂. (وبالقسمة المتكررة على 2 نحصل على البواقي من الأسفل للأعلى: 101101₂).",
+                expEn: "Using powers of 2: 32 + 8 + 4 + 1 = 45 -> 101101₂."
+            },
+            {
+                id: "q-ns-math-2",
+                categoryId: "course-numsys",
+                categoryLabel: "الأنظمة العددية والتحويل",
+                qType: "math_code",
+                qAr: "5. ما هي القيمة العشرية (Decimal) للعدد السداسي عشر 2B3₁₆؟",
+                qEn: "What is the Decimal value of the Hexadecimal number 2B3₁₆?",
+                options: ["515₁₀", "691₁₀", "703₁₀", "675₁₀"],
+                correct: 1,
+                expAr: "بمفكوك الأوزان: (2 × 16²) + (11 × 16¹) + (3 × 16⁰) = (2 × 256) + (11 × 16) + 3 = 512 + 176 + 3 = 691₁₀.",
+                expEn: "(2 × 256) + (11 × 16) + (3 × 1) = 512 + 176 + 3 = 691₁₀."
+            },
+            {
+                id: "q-ns-math-3",
+                categoryId: "course-numsys",
+                categoryLabel: "الأنظمة العددية والتحويل",
+                qType: "math_code",
+                qAr: "6. عند تحويل العدد الثماني 375₈ إلى النظام السداسي عشر (Hexadecimal) عبر جسر البتات، ما الناتج؟",
+                qEn: "Converting the Octal number 375₈ to Hexadecimal via the Binary bridge yields:",
+                options: ["FD₁₆", "EF₁₆", "1FD₁₆", "DF₁₆"],
+                correct: 0,
+                expAr: "نحول كل خانة ثمانية إلى 3 بتات: 3=011، 7=111، 5=101 -> (011111101₂). نعيد تجميعها إلى مجموعات من 4 بتات من اليمين: (1111 = F) و (1101 = D) والبت الأيسر 0 -> الناتج FD₁₆.",
+                expEn: "375₈ = 011 111 101₂ -> regrouped into 4 bits: 1111 (F) and 1101 (D) -> FD₁₆."
+            },
+            {
+                id: "q-ns-math-4",
+                categoryId: "course-numsys",
+                categoryLabel: "الأنظمة العددية والتحويل",
+                qType: "math_code",
+                qAr: "7. ما هو ناتج تحويل الكسر العشري 0.625₁₀ إلى النظام الثنائي (Binary)؟",
+                qEn: "What is the Binary conversion of the fractional decimal 0.625₁₀?",
+                options: ["0.101₂", "0.110₂", "0.011₂", "0.111₂"],
+                correct: 0,
+                expAr: "بالضرب المتكرر في 2: (0.625×2 = 1.25 -> 1)، ثم (0.25×2 = 0.50 -> 0)، ثم (0.50×2 = 1.00 -> 1). نقرأ من الأعلى للأسفل: 0.101₂.",
+                expEn: "0.625×2=1.25 (1), 0.25×2=0.5 (0), 0.5×2=1.0 (1) -> 0.101₂."
+            },
+
+            // --- 2. قسم الخوارزميات ومخططات الانسياب ---
+            {
+                id: "q-algo-def-1",
+                categoryId: "course-algo",
+                categoryLabel: "الخوارزميات والمخططات",
+                qType: "definitions",
+                qAr: "8. أي خاصية من خصائص الخوارزمية تعني أن كل خطوة يجب أن تكون دقيقة ولا تحتمل أكثر من تفسير؟",
+                qEn: "Which algorithm characteristic states that every step must be exact and have only one interpretation?",
+                options: ["Finiteness (المحدودية)", "Definiteness (الوضوح وعدم الغموض)", "Input (المدخلات)", "Portability (قابلية النقل)"],
+                correct: 1,
+                expAr: "الوضوح وعدم الغموض (Definiteness) يعني أن كل تعليمة في الخوارزمية محددة بدقة تامة دون أي لبس.",
+                expEn: "Definiteness ensures every instruction is clear and unambiguous."
+            },
+            {
+                id: "q-algo-def-2",
+                categoryId: "course-algo",
+                categoryLabel: "الخوارزميات والمخططات",
+                qType: "definitions",
+                qAr: "9. ما هو الشكل الهندسي القياسي لعمليات الإدخال (Read) والإخراج (Print) في المخططات الانسيابية؟",
+                qEn: "Which geometric symbol is standard for Input (Read) and Output (Print) in Flowcharts?",
+                options: ["المستطيل (Rectangle)", "متوازي الأضلاع (Parallelogram)", "المُعيّن (Diamond)", "الشكل البيضوي (Oval)"],
+                correct: 1,
+                expAr: "متوازي الأضلاع (Parallelogram) هو الرمز القياسي للإدخال والإخراج، بينما المستطيل للمعالجة والمعيّن للقرار.",
+                expEn: "The Parallelogram is used for Input/Output operations."
+            },
+            {
+                id: "q-algo-math-1",
+                categoryId: "course-algo",
+                categoryLabel: "الخوارزميات والمخططات",
+                qType: "math_code",
+                qAr: "10. إذا تتبعنا الكود: count = 2; count = count + 3; count = count * 2; فما القيمة النهائية لـ count؟",
+                qEn: "Tracing: count = 2; count = count + 3; count = count * 2; What is the final value of count?",
+                options: ["8", "10", "12", "7"],
+                correct: 1,
+                expAr: "أولاً count = 2، ثم count = 2 + 3 = 5، ثم count = 5 * 2 = 10.",
+                expEn: "count starts at 2 -> becomes 5 -> multiplied by 2 becomes 10."
+            },
+
+            // --- 3. قسم لغة C++ ---
+            {
+                id: "q-cpp-def-1",
+                categoryId: "course-cpp",
+                categoryLabel: "البرمجة بلغة C++",
+                qType: "definitions",
+                qAr: "11. ما هو حجم المتغير من نوع double في الذاكرة وكم خانة عشرية يدعم في لغة C++؟",
+                qEn: "What is the memory size and decimal precision of a double variable in C++?",
+                options: ["4 Bytes (6 decimal digits)", "8 Bytes (15 decimal digits)", "1 Byte (1 character)", "2 Bytes (10 decimal digits)"],
+                correct: 1,
+                expAr: "نوع double يحجز 8 بايت في الذاكرة ويوفر دقة مضاعفة تصل إلى 15 خانة عشرية (مقارنة بـ 4 بايت و 6 خانات لـ float).",
+                expEn: "double occupies 8 bytes and supports up to 15 decimal digits of precision."
+            },
+            {
+                id: "q-cpp-math-1",
+                categoryId: "course-cpp",
+                categoryLabel: "البرمجة بلغة C++",
+                qType: "math_code",
+                qAr: "12. ما هو ناتج العملية البتية (5 | 3) في لغة C++؟",
+                qEn: "What is the output of the Bitwise OR expression (5 | 3) in C++?",
+                options: ["1", "7", "6", "8"],
+                correct: 1,
+                expAr: "في النظام الثنائي: 5 = 0101 و 3 = 0011. عند إجراء Bitwise OR (|) يكون الناتج 0111 والذي يساوي 7 بالعشري.",
+                expEn: "5 (0101) | 3 (0011) = 0111 in binary = 7 in decimal."
+            },
+            {
+                id: "q-cpp-math-2",
+                categoryId: "course-cpp",
+                categoryLabel: "البرمجة بلغة C++",
+                qType: "math_code",
+                qAr: "13. ماذا تطبع حلقة for (int i = 0; i <= 5; i++) إذا وضعنا بداخلها: if (i == 3) continue; ؟",
+                qEn: "What does for (int i = 0; i <= 5; i++) print if it contains: if (i == 3) continue; ?",
+                options: ["0 1 2", "0 1 2 4 5", "0 1 2 3 4 5", "3"],
+                correct: 1,
+                expAr: "جملة continue تتخطى الدورة الحالية فقط عندما تكون i == 3 وتكمل طباعة 4 و 5.",
+                expEn: "continue skips only iteration i == 3 and prints 0 1 2 4 5."
+            },
+
+            // --- 4. قسم مبادئ الذكاء الاصطناعي ---
+            {
+                id: "q-ai-def-1",
+                categoryId: "course-ai",
+                categoryLabel: "مبادئ الذكاء الاصطناعي",
+                qType: "definitions",
+                qAr: "14. ما هو التعريف الدقيق للوكيل الذكي (Intelligent Agent) وكيف يتفاعل مع بيئته؟",
+                qEn: "How is an Intelligent Agent defined and how does it interact with its environment?",
+                options: [
+                    "كيان يدرك بيئته عبر الحساسات (Sensors) ويؤثر فيها عبر المشغلات (Actuators)",
+                    "برنامج ثابت لا يستقبل أي مدخلات خارجية",
+                    "ذاكرة قراءة فقط تخزن نظام التشغيل",
+                    "مترجم يحول الكود المصدري إلى ملف تنفيذي"
+                ],
+                correct: 0,
+                expAr: "الوكيل الذكي يستشعر البيئة عبر Sensors (مثل الكاميرات والرادار) وينفذ أفعاله عبر Actuators (مثل المحركات والمكابح).",
+                expEn: "An agent perceives via Sensors and acts upon its environment via Actuators."
+            },
+            {
+                id: "q-ai-def-2",
+                categoryId: "course-ai",
+                categoryLabel: "مبادئ الذكاء الاصطناعي",
+                qType: "definitions",
+                qAr: "15. أي منهج من مناهج الذكاء الاصطناعي يرتبط باختبار تورنغ (Turing Test)؟",
+                qEn: "Which of the four AI approaches is directly associated with the Turing Test?",
+                options: ["Thinking Humanly", "Acting Humanly", "Thinking Rationally", "Acting Rationally"],
+                correct: 1,
+                expAr: "اختبار تورنغ يقيس قدرة النظام على التصرف كالإنسان (Acting Humanly) في المحادثة النصية.",
+                expEn: "The Turing Test evaluates Acting Humanly."
+            },
+
+            // --- 5. قسم أساسيات الحاسوب والرياضيات الهندسية ---
+            {
+                id: "q-cf-math-1",
+                categoryId: "course-cf-math",
+                categoryLabel: "أساسيات الحاسوب والرياضيات",
+                qType: "math_code",
+                qAr: "16. في قاعدة كرامر (Cramer's Rule)، إذا كان Δ = 21 و Δ₁ = 63 و Δ₂ = 21 و Δ₃ = 42، فما قيمة (x, y, z)؟",
+                qEn: "In Cramer's Rule, if Δ = 21, Δ₁ = 63, Δ₂ = 21, and Δ₃ = 42, what is (x, y, z)?",
+                options: ["(3, 1, 2)", "(1, 2, 3)", "(2, 1, 3)", "(3, 2, 1)"],
+                correct: 0,
+                expAr: "بتطبيق قوانين كرامر: x = Δ₁/Δ = 63/21 = 3، و y = Δ₂/Δ = 21/21 = 1، و z = Δ₃/Δ = 42/21 = 2.",
+                expEn: "x = 63/21 = 3, y = 21/21 = 1, z = 42/21 = 2."
+            }
+        ];
+    </script>
+</body>
+</html>
