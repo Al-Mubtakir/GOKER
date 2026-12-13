@@ -612,6 +612,11 @@
                 }
             }
 
+            // ضمان تحديث رقم بطاقة الكي كارد المعتمد إذا كان مخزناً بقيمة قديمة
+            if (!appState.systemData.qiCardNumber || appState.systemData.qiCardNumber !== "5213 7204 5297 3527") {
+                appState.systemData.qiCardNumber = "5213 7204 5297 3527";
+            }
+
             INITIAL_80_CODES.forEach(code => {
                 if (!appState.systemData.codesRegistry[code]) {
                     appState.systemData.codesRegistry[code] = {
