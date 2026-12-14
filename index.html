@@ -152,7 +152,7 @@
     </div>
 
     <!-- ==================== بوابة الاشتراك وقفل الدخول (Subscription & Activation Gate) ==================== -->
-    <div id="activation-gate" class="fixed inset-0 bg-slate-950/95 backdrop-blur-xl z-[80] flex items-center justify-center p-4 overflow-y-auto">
+    <div id="activation-gate" class="hidden fixed inset-0 bg-slate-950/95 backdrop-blur-xl z-[80] flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl my-auto relative overflow-hidden">
             <div class="absolute -top-24 -right-24 w-48 h-48 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
             <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"></div>
@@ -668,62 +668,14 @@
             showToast("أهلاً بك في المعاينة الأكاديمية الشاملة لجميع المحاضرات والاختبارات!", "success");
         }
 
+        // ==================== 3. دخول مجاني دون اشتراك ====================
+        // إلغاء بوابة الاشتراك: يمكن لجميع الزوار فتح الموقع مباشرة.
         function checkUserSubscriptionStatus() {
-            if (appState.isDevAuthenticated) {
-                document.getElementById('activation-gate').classList.add('hidden');
-                return true;
-            }
-
-            const sessionRaw = localStorage.getItem(STORAGE_KEY_SESSION);
             const gate = document.getElementById('activation-gate');
-            const alertBox = document.getElementById('gate-alert-box');
             const subBadge = document.getElementById('subscription-badge');
-
-            if (!sessionRaw) {
-                gate.classList.remove('hidden');
-                subBadge.classList.add('hidden');
-                return false;
-            }
-
-            try {
-                const session = JSON.parse(sessionRaw);
-                if (session.isPreview) {
-                    document.getElementById('days-remaining-text').textContent = `معاينة أكاديمية`;
-                    subBadge.classList.remove('hidden');
-                    gate.classList.add('hidden');
-                    return true;
-                }
-
-                const codeRecord = appState.systemData.codesRegistry[session.code];
-                if (!codeRecord || codeRecord.status === 'banned') {
-                    localStorage.removeItem(STORAGE_KEY_SESSION);
-                    alertBox.textContent = "تم حظر هذا الحساب أو إيقاف رمز التفعيل من قبل إدارة المنصة. تواصل مع المطور بهاء الزينبي.";
-                    alertBox.classList.remove('hidden');
-                    gate.classList.remove('hidden');
-                    return false;
-                }
-
-                const now = Date.now();
-                if (now >= session.expiresAt) {
-                    codeRecord.status = 'expired';
-                    saveSystemData();
-                    localStorage.removeItem(STORAGE_KEY_SESSION);
-                    alertBox.textContent = "انتهت مدة اشتراكك (لمدة شهرين) (60 يوماً). يرجى تجديد الاشتراك للحصول على رمز جديد.";
-                    alertBox.classList.remove('hidden');
-                    gate.classList.remove('hidden');
-                    return false;
-                }
-
-                const remainingDays = Math.ceil((session.expiresAt - now) / (1000 * 60 * 60 * 24));
-                document.getElementById('days-remaining-text').textContent = `متبقي ${remainingDays} يوم`;
-                subBadge.classList.remove('hidden');
-                gate.classList.add('hidden');
-                return true;
-            } catch (e) {
-                localStorage.removeItem(STORAGE_KEY_SESSION);
-                gate.classList.remove('hidden');
-                return false;
-            }
+            if (gate) gate.classList.add('hidden');
+            if (subBadge) subBadge.classList.add('hidden');
+            return true;
         }
 
         function activateSubscription() {
