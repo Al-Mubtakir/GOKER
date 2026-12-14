@@ -176,7 +176,7 @@
 
             <div class="text-center mb-6">
                 <h1 class="text-2xl sm:text-3xl font-black bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 bg-clip-text text-transparent mb-2">
-                    بوابة تفعيل الاشتراك الشهري
+                    بوابة تفعيل الاشتراك (لمدة شهرين)
                 </h1>
                 <p class="text-sm text-slate-600 dark:text-slate-400">
                     للوصول الكامل إلى جميع المقررات (الخوارزميات، C++، الأنظمة العددية، الذكاء الاصطناعي، أساسيات الحاسوب، والرياضيات) ومركز الاختبارات الشامل
@@ -191,12 +191,12 @@
                     <div>
                         <div class="flex items-center justify-between mb-3">
                             <span class="text-xs font-bold uppercase tracking-wider text-indigo-500">اشتراك موحد</span>
-                            <span class="px-2.5 py-0.5 rounded-lg bg-emerald-500/10 text-emerald-500 text-xs font-bold">30 يوماً كاملة</span>
+                            <span class="px-2.5 py-0.5 rounded-lg bg-emerald-500/10 text-emerald-500 text-xs font-bold">60 يوماً كاملة (شهرين)</span>
                         </div>
                         <div class="text-3xl font-black text-slate-900 dark:text-white mb-1">
                             5,000 <span class="text-sm font-bold text-slate-500">دينار عراقي</span>
                         </div>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">يُحسب شهر كامل (30 يوماً) من لحظة إدخال رمز التفعيل.</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">يُحسب شهرين كاملين (60 يوماً) من لحظة إدخال رمز التفعيل.</p>
                     </div>
                     <ul class="text-xs space-y-2 text-slate-600 dark:text-slate-300">
                         <li class="flex items-center gap-2"><i class="fa-solid fa-check-circle text-emerald-500"></i> شرح أكاديمي مفصل لكل حرف باللغتين</li>
@@ -217,7 +217,7 @@
                         
                         <div class="bg-black/40 border border-indigo-400/30 rounded-xl p-3 flex items-center justify-between gap-2 mb-3">
                             <span id="display-qicard-number" class="font-english font-bold text-base sm:text-lg tracking-wider text-amber-300 select-all" dir="ltr">
-                                5213 7204 5297 3527
+                                6082096659
                             </span>
                             <button onclick="copyQiCardNumber()" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 transition active:scale-95 shrink-0">
                                 <i class="fa-regular fa-copy"></i>
@@ -242,7 +242,7 @@
                 </div>
                 <button onclick="activateSubscription()" class="w-full py-3.5 px-6 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-extrabold rounded-xl shadow-lg shadow-indigo-600/30 transition active:scale-98 flex items-center justify-center gap-2">
                     <i class="fa-solid fa-key"></i>
-                    <span>تفعيل الاشتراك وفتح المنصة (لمدة 30 يوماً)</span>
+                    <span>تفعيل الاشتراك وفتح المنصة (لمدة 60 يوماً - شهرين)</span>
                 </button>
             </div>
 
@@ -434,7 +434,7 @@
                     <!-- عداد الأيام المتبقية للاشتراك -->
                     <div id="subscription-badge" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 text-xs font-bold" title="مدة الاشتراك المتبقية">
                         <i class="fa-regular fa-clock"></i>
-                        <span id="days-remaining-text">30 يوم</span>
+                        <span id="days-remaining-text">60 يوم</span>
                     </div>
 
                     <!-- زر استرداد / حفظ التحديثات -->
@@ -568,9 +568,9 @@
         const DEV_PASSWORD_HASH = "20022003hudapaha078090";
         const STORAGE_KEY_SYSTEM = "ai_dept_baha_system_v2_merged";
         const STORAGE_KEY_SESSION = "ai_dept_baha_user_session_v2";
-        const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+        const THIRTY_DAYS_MS = 60 * 24 * 60 * 60 * 1000;
 
-        // قائمة الـ 80 رمز تفعيل الفريدة (صالحة للاستخدام مرة واحدة لمدة 30 يوماً)
+        // قائمة الـ 80 رمز تفعيل الفريدة (صالحة للاستخدام مرة واحدة لمدة 60 يوماً)
         const INITIAL_80_CODES = Array.from({ length: 80 }, (_, i) => `AI-BAHA-${1001 + i}`);
 
         // حالة التطبيق العامة
@@ -585,7 +585,7 @@
             searchQuery: '',
             isDevAuthenticated: false,
             systemData: {
-                qiCardNumber: "5213 7204 5297 3527",
+                qiCardNumber: "6082096659",
                 lastUpdated: new Date().toISOString(),
                 codesRegistry: {},
                 lectures: []
@@ -613,8 +613,8 @@
             }
 
             // ضمان تحديث رقم بطاقة الكي كارد المعتمد إذا كان مخزناً بقيمة قديمة
-            if (!appState.systemData.qiCardNumber || appState.systemData.qiCardNumber !== "5213 7204 5297 3527") {
-                appState.systemData.qiCardNumber = "5213 7204 5297 3527";
+            if (!appState.systemData.qiCardNumber || appState.systemData.qiCardNumber !== "6082096659") {
+                appState.systemData.qiCardNumber = "6082096659";
             }
 
             INITIAL_80_CODES.forEach(code => {
@@ -708,7 +708,7 @@
                     codeRecord.status = 'expired';
                     saveSystemData();
                     localStorage.removeItem(STORAGE_KEY_SESSION);
-                    alertBox.textContent = "انتهت مدة اشتراكك الشهري (30 يوماً). يرجى تجديد الاشتراك للحصول على رمز جديد.";
+                    alertBox.textContent = "انتهت مدة اشتراكك (لمدة شهرين) (60 يوماً). يرجى تجديد الاشتراك للحصول على رمز جديد.";
                     alertBox.classList.remove('hidden');
                     gate.classList.remove('hidden');
                     return false;
@@ -778,7 +778,7 @@
 
             alertBox.classList.add('hidden');
             checkUserSubscriptionStatus();
-            showToast(`أهلاً بك يا ${nameInput}! تم تفعيل اشتراكك بنجاح لمدة 30 يوماً.`, "success");
+            showToast(`أهلاً بك يا ${nameInput}! تم تفعيل اشتراكك بنجاح لمدة 60 يوماً.`, "success");
         }
 
         function copyQiCardNumber() {
