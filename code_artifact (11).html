@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة الأكواد التعليمية وقسم الرياضيات | معاينة حية وإدارة الاشتراكات</title>
+
+    <!-- خطوط عربية متنوعة من Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&family=Changa:wght@500;600;700;800&family=Fira+Code:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+    <!-- مكتبة Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- أيقونات Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- MathJax لعرض المصفوفات والمحددات والتكاملات واللوغاريتمات بدقة -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            svg: { fontCache: 'global' },
+            startup: { typeset: false }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
+                    },
+                    colors: {
+                        darkBg: '#090d16',
+                        cardBg: '#111827',
+                        borderDark: '#1f2937',
+                        accentPrimary: '#3b82f6',
+                        accentSecondary: '#10b981',
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        body {
+            background-color: #090d16;
+            color: #f3f4f6;
+            font-family: 'Cairo', sans-serif;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090d16;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1f2937;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #374151;
+        }
+
+        .glass-panel {
+            background: rgba(17, 24, 39, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(55, 65, 81, 0.55);
+        }
+
+        .code-editor {
+            font-family: 'Fira Code', monospace;
+            direction: ltr;
+            text-align: left;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .toast-enter {
+            animation: slideInRight 0.3s ease-out forwards;
+        }
+
+        .payment-card-gradient {
+            background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 45%, #064e3b 100%);
+            box-shadow: 0 20px 35px -10px rgba(16, 185, 129, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+        }
+
+        .math-formula-box {
+            background: rgba(9, 13, 22, 0.85);
+            border: 1px solid rgba(59, 130, 246, 0.25);
+            border-radius: 0.75rem;
+            padding: 0.85rem 1rem;
+            overflow-x: auto;
+        }
+
+        .math-canvas {
+            width: 100%;
+            height: 320px;
+            display: block;
+            background: #070b14;
+            border-radius: 0.75rem;
+            border: 1px solid rgba(75, 85, 99, 0.5);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-blue-500 selection:text-white">
+
+    <!-- الرمز السري للمطور -->
+    <script>
+        const DEVELOPER_PASSCODE = "20022003078090";
+    </script>
+
+    <!-- حاوية الإشعارات -->
+    <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- الشريط العلوي -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-gray-800 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between py-3 gap-3">
+                <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('showcase')">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-emerald-500 flex items-center justify-center shadow-lg shadow-blue-500/20">
+                        <i data-lucide="code-2" class="text-white w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-extrabold bg-gradient-to-l from-blue-400 to-emerald-400 bg-clip-text text-transparent">
+                            منصة الأكواد التعليمية
+                        </h1>
+                        <p class="text-xs text-gray-400 hidden sm:block">بيئة تفاعلية للبرمجة والرياضيات وإدارة الاشتراكات</p>
+                    </div>
+                </div>
+
+                <nav class="flex flex-wrap items-center gap-1.5 sm:gap-2 order-3 lg:order-2 w-full lg:w-auto justify-center border-t lg:border-t-0 border-gray-800 pt-2 lg:pt-0">
+                    <button onclick="switchTab('showcase')" id="nav-showcase" class="nav-btn active flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold transition-all bg-blue-600/20 text-blue-400 border border-blue-500/30">
+                        <i data-lucide="monitor-play" class="w-4 h-4"></i>
+                        <span>واجهة العرض</span>
+                    </button>
+                    <button onclick="switchTab('math')" id="nav-math" class="nav-btn flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold transition-all text-emerald-300 hover:bg-emerald-500/15 border border-emerald-500/30">
+                        <i data-lucide="Sigma" class="w-4 h-4"></i>
+                        <span>قسم الرياضيات</span>
+                    </button>
+                    <button onclick="switchTab('activate')" id="nav-activate" class="nav-btn flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold transition-all text-gray-300 hover:bg-gray-800">
+                        <i data-lucide="key-round" class="w-4 h-4"></i>
+                        <span>تسجيل وتفعيل</span>
+                    </button>
+                    <button onclick="switchTab('subscriptions')" id="nav-subscriptions" class="nav-btn flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold transition-all text-gray-300 hover:bg-gray-800">
+                        <i data-lucide="users" class="w-4 h-4"></i>
+                        <span>معلومات الاشتراكات</span>
+                    </button>
+                    <button onclick="handleDevNavClick()" id="nav-developer" class="nav-btn flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold transition-all text-amber-400 hover:bg-amber-500/10 border border-amber-500/20">
+                        <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                        <span>وضع المطور</span>
+                    </button>
+                </nav>
+
+                <div id="session-badge" class="flex items-center gap-2 order-2 lg:order-3"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ===================================================================== -->
+        <!-- القسم الأول: واجهة العرض والمعاينة الحية -->
+        <!-- ===================================================================== -->
+        <section id="section-showcase" class="tab-section space-y-6">
+            <div id="showcase-access-banner" class="hidden rounded-2xl p-4 sm:p-5 bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-red-500/10 border border-amber-500/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3 text-center sm:text-right">
+                    <div class="p-3 rounded-xl bg-amber-500/20 text-amber-400 shrink-0">
+                        <i data-lucide="lock" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-amber-300 text-base sm:text-lg">المعاينة الحية والأكواد مقفلة حالياً</h3>
+                        <p class="text-sm text-gray-300">يرجى تسجيل اسمك الثلاثي وكود التفعيل النشط للوصول الكامل إلى تشغيل المواقع وتعلم أكوادها.</p>
+                    </div>
+                </div>
+                <button onclick="switchTab('activate')" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-gray-950 font-bold text-sm transition-all shadow-lg shadow-amber-500/20 shrink-0">
+                    سجل وفعّل اشتراكك الآن
+                </button>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                        <i data-lucide="layers" class="text-blue-400 w-6 h-6"></i>
+                        مكتبة المشاريع والأكواد التفاعلية
+                    </h2>
+                    <p class="text-sm text-gray-400 mt-1">اختر أي مشروع لتشغيله مباشرة داخل المتصفح واستكشاف الكود المصدري الخاص به</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="switchTab('math')" class="text-xs bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 px-3.5 py-2 rounded-xl text-emerald-300 font-bold flex items-center gap-1.5">
+                        <i data-lucide="Sigma" class="w-4 h-4"></i>
+                        <span>الانتقال إلى قسم الرياضيات (67 صفحة)</span>
+                    </button>
+                    <div class="text-xs bg-gray-800/80 border border-gray-700 px-3 py-2 rounded-xl text-gray-300">
+                        عدد المشاريع: <span id="projects-count" class="font-bold text-blue-400">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+            <div id="live-workspace" class="hidden mt-8 rounded-2xl glass-panel border border-blue-500/30 overflow-hidden shadow-2xl">
+                <div class="bg-gray-900/90 border-b border-gray-800 p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <span class="flex gap-1.5">
+                            <span class="w-3 h-3 rounded-full bg-red-500"></span>
+                            <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                            <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                        </span>
+                        <h3 id="workspace-title" class="font-bold text-white transition-all">عنوان المشروع</h3>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button onclick="setWorkspaceMode('preview')" id="btn-mode-preview" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-blue-600 text-white flex items-center gap-1.5 transition-all">
+                            <i data-lucide="play" class="w-4 h-4"></i>
+                            <span>المعاينة الحية</span>
+                        </button>
+                        <button onclick="setWorkspaceMode('code')" id="btn-mode-code" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-gray-800 text-gray-300 hover:bg-gray-700 flex items-center gap-1.5 transition-all">
+                            <i data-lucide="code" class="w-4 h-4"></i>
+                            <span>الكود المصدري</span>
+                        </button>
+                        <button onclick="closeWorkspace()" class="p-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-all" title="إغلاق المعاينة">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="workspace-desc" class="bg-blue-950/20 border-b border-gray-800 px-4 py-2.5 text-sm text-blue-200"></div>
+
+                <div id="workspace-preview-container" class="w-full h-[500px] bg-white relative">
+                    <iframe id="live-iframe" class="w-full h-full border-0" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+                </div>
+
+                <div id="workspace-code-container" class="hidden bg-[#0d1117] p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs text-gray-400 font-mono">index.html (HTML / CSS / JS)</span>
+                        <button onclick="copyWorkspaceCode()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition-all">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span>نسخ الكود للتعلم</span>
+                        </button>
+                    </div>
+                    <pre id="workspace-code-display" class="code-editor text-xs sm:text-sm text-emerald-300 bg-gray-950 p-4 rounded-xl border border-gray-800 overflow-x-auto max-h-[450px] leading-relaxed"></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- قسم الرياضيات الكامل (All 67 Pages, Interactive Labs, Quizzes) -->
+        <!-- ===================================================================== -->
+        <section id="section-math" class="tab-section hidden space-y-6">
+            <!-- رأس قسم الرياضيات -->
+            <div class="rounded-2xl p-6 bg-gradient-to-l from-emerald-950/70 via-gray-900 to-blue-950/70 border border-emerald-500/30 shadow-xl">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold mb-2">
+                            <i data-lucide="book-open" class="w-4 h-4"></i>
+                            <span>الملزمة الكاملة — رياضيات المرحلة الأولى (67 صفحة مدمجة)</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">قسم الرياضيات التفاعلي والشامل</h2>
+                        <p class="text-sm text-gray-300 mt-1">
+                            يشمل جميع الفصول والقوانين والإثباتات والأمثلة المحلولة والاختبارات السريعة وبطاقات الخروج والشرائح من الصفحة 1 إلى الصفحة 67 دون استثناء.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-3 py-2 rounded-xl bg-gray-950/80 border border-gray-700 text-xs text-blue-300 font-bold">5 فصول رئيسية</span>
+                        <span class="px-3 py-2 rounded-xl bg-gray-950/80 border border-gray-700 text-xs text-emerald-300 font-bold">4 مختبرات متحركة</span>
+                        <span class="px-3 py-2 rounded-xl bg-gray-950/80 border border-gray-700 text-xs text-amber-300 font-bold">فهرس 67 صفحة</span>
+                    </div>
+                </div>
+
+                <!-- شريط البحث والتنقل السريع بين الفصول -->
+                <div class="mt-5 flex flex-col md:flex-row gap-3">
+                    <div class="relative flex-grow">
+                        <input type="text" id="math-search-input" onkeyup="filterMathChapters()" placeholder="ابحث في الملزمة: مصفوفات، كرامر، سلسلة، لوغاريتم، sin، y''، تغيير الأساس..." class="w-full bg-gray-950/90 border border-gray-700 focus:border-emerald-500 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 outline-none">
+                    </div>
+                    <div class="flex flex-wrap gap-1.5" id="math-chapter-pills">
+                        <button onclick="scrollToMathSection('all')" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">الكل</button>
+                        <button onclick="scrollToMathSection('ch-matrices')" class="px-3 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-bold">1. المصفوفات</button>
+                        <button onclick="scrollToMathSection('ch-determinants')" class="px-3 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-bold">2. المحددات وكرامر</button>
+                        <button onclick="scrollToMathSection('ch-differentiation')" class="px-3 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-bold">3. التفاضل</button>
+                        <button onclick="scrollToMathSection('ch-trig')" class="px-3 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-bold">4. المثلثية والمحاضرة 5</button>
+                        <button onclick="scrollToMathSection('ch-logs')" class="px-3 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-bold">5. اللوغاريتمات والمحاضرة 6</button>
+                        <button onclick="scrollToMathSection('ch-labs')" class="px-3 py-2 rounded-xl bg-blue-600/30 hover:bg-blue-600/40 text-blue-200 border border-blue-500/40 text-xs font-bold">المختبرات المتحركة</button>
+                        <button onclick="scrollToMathSection('ch-index')" class="px-3 py-2 rounded-xl bg-amber-600/20 hover:bg-amber-600/30 text-amber-200 border border-amber-500/40 text-xs font-bold">فهرس 67 صفحة</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1. المصفوفات (Matrices) -->
+            <article id="ch-matrices" class="math-chapter glass-panel rounded-2xl p-6 border border-gray-800 space-y-5" data-keywords="مصفوفات matrices صف عمود مربعة قطرية وحدة صفرية جمع طرح ضرب كرامر">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-800 pb-3">
+                    <h3 class="text-xl sm:text-2xl font-extrabold text-blue-400 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center text-sm">01</span>
+                        المصفوفات (Matrices) — الصفحات 18 إلى 26
+                    </h3>
+                    <span class="text-xs text-gray-400">المعهد التقني الكوفة • رياضيات المرحلة الأولى</span>
+                </div>
+
+                <p class="text-sm text-gray-300 leading-relaxed">
+                    <strong>التعريف:</strong> المصفوفة تنظيم عددي مؤلف من $m \times n$ عنصراً مرتبة في جدول مستطيل مكون من $m$ صفاً و $n$ عموداً، ويُرمز لها بحروف كبيرة مثل $A, B, C$.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="math-formula-box text-sm">
+                        <div class="text-xs text-blue-300 font-bold mb-1">التمثيل العام وتساوي مصفوفتين ($A = B$):</div>
+                        $$A = \begin{bmatrix} a_{11} & a_{12} & \cdots & a_{1n} \\ a_{21} & a_{22} & \cdots & a_{2n} \\ \vdots & \vdots & \ddots & \vdots \\ a_{m1} & a_{m2} & \cdots & a_{mn} \end{bmatrix}_{m \times n}, \quad A = B \iff m_A = m_B,\ n_A = n_B,\ a_{ij} = b_{ij}$$
+                    </div>
+                    <div class="math-formula-box text-sm">
+                        <div class="text-xs text-emerald-300 font-bold mb-1">أمثلة من الملزمة:</div>
+                        $$B = \begin{bmatrix} 1 & 0 \\ 2 & 3 \\ 4 & 5 \end{bmatrix}_{3\times 2}, \quad A = \begin{bmatrix} 1 & 2 & 3 \\ -1 & 0 & 7 \end{bmatrix}_{2\times 3}, \quad C = \begin{bmatrix} a & b \\ c & d \end{bmatrix}_{2\times 2}$$
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                    <div class="p-3.5 rounded-xl bg-gray-900/90 border border-gray-800">
+                        <div class="font-bold text-white mb-1">مصفوفة مستطيلة ($m \ne n$)</div>
+                        <p class="text-gray-400">تشمل مصفوفة الصف ($m=1$) ومصفوفة العمود ($n=1$).</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-gray-900/90 border border-gray-800">
+                        <div class="font-bold text-white mb-1">مصفوفة مربعة ($m = n$)</div>
+                        <p class="text-gray-400">عدد الصفوف يساوي عدد الأعمدة مثل $2\times 2$ أو $3\times 3$.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-gray-900/90 border border-gray-800">
+                        <div class="font-bold text-white mb-1">قطرية والوحدة ($I$)</div>
+                        <p class="text-gray-400">القطرية أصفار عدا القطر الأساس؛ والوحدة عناصر قطره تساوي $1$.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-gray-900/90 border border-gray-800">
+                        <div class="font-bold text-white mb-1">المصفوفة الصفرية ($O$)</div>
+                        <p class="text-gray-400">مصفوفة من النوع $m\times n$ جميع عناصرها تساوي صفراً.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 text-sm">
+                    <div class="p-4 rounded-xl bg-gray-900/70 border border-gray-800 space-y-2">
+                        <h4 class="font-bold text-emerald-400">الجمع والضرب بعدد حقيقي</h4>
+                        <p class="text-xs text-gray-300">$A + B = B + A$ (إبدالية)، و $kA = [k\,a_{ij}]$. مثال: إذا كانت $A = \begin{bmatrix}1&-2&3\\5&-6&1\end{bmatrix}$ و $B = \begin{bmatrix}2&3&4\\-5&3&7\end{bmatrix}$ فإن $A+B = \begin{bmatrix}3&1&7\\0&-3&8\end{bmatrix}$.</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-gray-900/70 border border-gray-800 space-y-2">
+                        <h4 class="font-bold text-amber-400">الطرح (غير إبدالي)</h4>
+                        <p class="text-xs text-gray-300">$A - B = A + (-1)B$، و $A - B \ne B - A$. مثال: $A=\begin{bmatrix}3&-3&5\\-6&1&0\end{bmatrix}, B=\begin{bmatrix}-2&1&3\\0&7&-1\end{bmatrix} \Rightarrow A-B = \begin{bmatrix}5&-4&2\\-6&-6&1\end{bmatrix}$.</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-gray-900/70 border border-gray-800 space-y-2">
+                        <h4 class="font-bold text-blue-400">ضرب المصفوفات والوحدة</h4>
+                        <p class="text-xs text-gray-300">يشترط: أعمدة $A$ = صفوف $B$. يتحقق $A\times I = I\times A = A$. وفي مثال (4) بضرب مصفوفة المعاملات في العمود ينتج $x=-2,\ y=13,\ z=0$.</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 2. المحددات ونظام المعادلات الخطية -->
+            <article id="ch-determinants" class="math-chapter glass-panel rounded-2xl p-6 border border-gray-800 space-y-5" data-keywords="محددات determinants كرامر cramer تجزئة تدوير ثنائي ثلاثي معادلات خطية">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-800 pb-3">
+                    <h3 class="text-xl sm:text-2xl font-extrabold text-emerald-400 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center text-sm">02</span>
+                        المحددات وقاعدة كرامر (Determinants & Cramer's Rule) — الصفحات 27 إلى 36
+                    </h3>
+                    <span class="text-xs text-gray-400">تطبيقات المحددات • التجزئة والتدوير • أنظمة $3\times 3$</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                    <div class="p-3 rounded-xl bg-gray-900 border border-gray-800"><strong class="text-emerald-300">1.</strong> حل أنظمة المعادلات الخطية وتحديد وجود الحل ووحدانيته.</div>
+                    <div class="p-3 rounded-xl bg-gray-900 border border-gray-800"><strong class="text-emerald-300">2.</strong> قابلية عكس المصفوفة ($\det(A) \ne 0$).</div>
+                    <div class="p-3 rounded-xl bg-gray-900 border border-gray-800"><strong class="text-emerald-300">3.</strong> حساب المساحات والأحجام الهندسية.</div>
+                    <div class="p-3 rounded-xl bg-gray-900 border border-gray-800"><strong class="text-emerald-300">4.</strong> وصف التحويلات الخطية وتأثير المقياس على المتجهات.</div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-sm">
+                    <div class="math-formula-box">
+                        <div class="text-xs text-amber-300 font-bold mb-1">المحدد الثنائي ($2\times 2$) وطريقة التجزئة ($3\times 3$):</div>
+                        $$\det\begin{bmatrix}a & b\\ c & d\end{bmatrix} = ad - bc, \quad \begin{bmatrix}3 & 4\\ 2 & 6\end{bmatrix} = 18 - 8 = 10$$
+                        $$\det(B) = +4\begin{vmatrix}3&1\\0&2\end{vmatrix} - 7\begin{vmatrix}2&1\\3&2\end{vmatrix} + 6\begin{vmatrix}2&3\\3&0\end{vmatrix} = 24 - 7 - 54 = -37$$
+                    </div>
+                    <div class="math-formula-box">
+                        <div class="text-xs text-blue-300 font-bold mb-1">قاعدة كرامر (Cramer's Rule) لنظام $3\times 3$:</div>
+                        $$x = \frac{\det(A_x)}{\det(A)}, \quad y = \frac{\det(A_y)}{\det(A)}, \quad z = \frac{\det(A_z)}{\det(A)}, \quad (\det(A) \ne 0)$$
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                    <div class="p-4 rounded-xl bg-gray-900/90 border border-gray-800">
+                        <div class="font-bold text-white mb-1">مثال (1) من الملزمة:</div>
+                        <p class="text-gray-300">$x+y+z=2,\ 2x-y+z=0,\ x+2y-z=4$</p>
+                        <p class="text-emerald-400 font-bold mt-1">$\Delta = 7,\ x = \frac{6}{7},\ y = \frac{10}{7},\ z = -\frac{2}{7}$</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-gray-900/90 border border-gray-800">
+                        <div class="font-bold text-white mb-1">مثال (2) من الملزمة (تجزئة وتدوير):</div>
+                        <p class="text-gray-300">$x+2y+3z=11,\ 3x-2y-2z=13,\ 2x+3y+2z=13$</p>
+                        <p class="text-emerald-400 font-bold mt-1">$\Delta = 21,\ x = 3,\ y = 1,\ z = 2$</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-gray-900/90 border border-gray-800">
+                        <div class="font-bold text-white mb-1">مثال (3) من الملزمة + التحقيق:</div>
+                        <p class="text-gray-300">$x+3y-z=1,\ 2x+2y+z=0,\ 3x+y+2z=-1$</p>
+                        <p class="text-emerald-400 font-bold mt-1">$\Delta = 4,\ x = -\frac{1}{2},\ y = \frac{1}{2},\ z = 0$</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 3. التفاضل وقواعد الاشتقاق -->
+            <article id="ch-differentiation" class="math-chapter glass-panel rounded-2xl p-6 border border-gray-800 space-y-5" data-keywords="تفاضل differentiation قواعد الاشتقاق سلسلة implicit ضمني مشتقات عليا">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-800 pb-3">
+                    <h3 class="text-xl sm:text-2xl font-extrabold text-purple-400 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-lg bg-purple-500/20 flex items-center justify-center text-sm">03</span>
+                        التفاضل وقواعد الاشتقاق والتفاضل الضمني والمشتقات العليا — الصفحات 37 إلى 47
+                    </h3>
+                    <span class="text-xs text-gray-400">القواعد 1–10 • الضمني • المشتقات العليا</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    <div class="math-formula-box">
+                        <div class="text-purple-300 font-bold mb-1">القواعد (1) إلى (5):</div>
+                        $$\frac{d}{dx}(c)=0,\ \frac{d}{dx}(x)=1,\ (u+v)'=u'+v',\ (cu)'=c\,u',\ (uv)'=u\,v' + v\,u'$$
+                    </div>
+                    <div class="math-formula-box">
+                        <div class="text-purple-300 font-bold mb-1">القواعد (6) إلى (10) وقاعدة السلسلة:</div>
+                        $$\left(\frac{u}{v}\right)'=\frac{v u' - u v'}{v^2},\ \left(\frac{u}{c}\right)'=\frac{u'}{c},\ (x^n)'=nx^{n-1},\ (u^m)'=mu^{m-1}u',\ \frac{dy}{dx}=\frac{dy}{du}\cdot\frac{du}{dx}$$
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs">
+                    <div class="p-4 rounded-xl bg-gray-900 border border-gray-800 space-y-1.5">
+                        <div class="font-bold text-white">أمثلة الاشتقاق المباشر والجذور:</div>
+                        <p class="text-gray-300">$y = \frac{3-2x}{3+2x} \Rightarrow y' = \frac{-12}{(3+2x)^2}$</p>
+                        <p class="text-gray-300">$y = 2\sqrt{x}+\sqrt[3]{x} \Rightarrow y' = \frac{1}{\sqrt{x}} + \frac{1}{3\sqrt[3]{x^2}}$</p>
+                        <p class="text-gray-300">$y = \sqrt{2x^3+6x+\sqrt{x}} \Rightarrow y' = \frac{6x^2+6+\frac{1}{2\sqrt{x}}}{2\sqrt{2x^3+6x+\sqrt{x}}}$</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-gray-900 border border-gray-800 space-y-1.5">
+                        <div class="font-bold text-amber-300">التفاضل الضمني (Implicit):</div>
+                        <p class="text-gray-300">القاعدة المختصرة: $\frac{dy}{dx} = -\frac{f'(x)}{f'(y)}$</p>
+                        <p class="text-gray-300">$y^2 - 3xy + x^2 = 0 \Rightarrow \frac{dy}{dx} = \frac{3y - 2x}{2y - 3x}$</p>
+                        <p class="text-gray-300">$x^2y + y^3 - 3x^2 + 5 = 0 \Rightarrow \frac{dy}{dx} = \frac{6x - 2xy}{x^2 + 3y^2}$</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-gray-900 border border-gray-800 space-y-1.5">
+                        <div class="font-bold text-emerald-300">المشتقات العليا (Higher-Order):</div>
+                        <p class="text-gray-300">$y = \frac{1}{3+x} \Rightarrow y' = \frac{-1}{(3+x)^2},\ y'' = \frac{2}{(3+x)^3},\ y''' = \frac{-6}{(3+x)^4}$</p>
+                        <p class="text-gray-300">$y = x^4+1-x^2+2x^3 \Rightarrow y''' = 24x + 12$</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 4. مشتقات الدوال المثلثية وتطبيقاتها (المحاضرة الخامسة) -->
+            <article id="ch-trig" class="math-chapter glass-panel rounded-2xl p-6 border border-gray-800 space-y-5" data-keywords="مثلثية trigonometric sin cos tan cot sec csc المحاضرة الخامسة ode">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-800 pb-3">
+                    <h3 class="text-xl sm:text-2xl font-extrabold text-cyan-400 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-lg bg-cyan-500/20 flex items-center justify-center text-sm">04</span>
+                        مشتقات الدوال المثلثية وتطبيقاتها (المحاضرة الخامسة) — الصفحات 43 إلى 64
+                    </h3>
+                    <span class="text-xs text-gray-400">17 شريحة • إثباتات • اختبارات سريعة • بطاقة خروج</span>
+                </div>
+
+                <div class="math-formula-box text-sm">
+                    $$(\sin u)' = \cos u \cdot u',\quad (\cos u)' = -\sin u \cdot u',\quad (\tan u)' = \sec^2 u \cdot u',\quad (\cot u)' = -\csc^2 u \cdot u',\quad (\sec u)' = \sec u\tan u \cdot u',\quad (\csc u)' = -\csc u\cot u \cdot u'$$
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                    <div class="p-3.5 rounded-xl bg-gray-900 border border-gray-800">
+                        <strong class="text-cyan-300">مراجعة المحاضرة 4:</strong> $\sin^2 x = (\sin x)^2$ تختلف عن $\sin(x^2)$ في ترتيب الدالة الخارجية.
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-gray-900 border border-gray-800">
+                        <strong class="text-cyan-300">مثال 1 و 2 و 3:</strong> $y=\sin^2 x+\cos^2 x = 1 \Rightarrow y'=0$. و $y=\csc^2(5x) \Rightarrow y'=-10\csc^2(5x)\cot(5x)$.
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-gray-900 border border-gray-800">
+                        <strong class="text-cyan-300">مثال 4:</strong> $y=\cos(5x)\sin(5x) \Rightarrow y'=5(\cos^2 5x - \sin^2 5x) = 5\cos(10x)$ (حسب صيغة الملزمة؛ ورياضياً $\frac{1}{2}\sin(10x)$ مشتقتها $5\cos(10x)$).
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-gray-900 border border-gray-800">
+                        <strong class="text-amber-300">مثال 5 (إثبات ODE):</strong> لـ $y=\frac{3x+1}{(x-1)^2}$ يتحقق $(x-1)^2 y'' + 4(x-1)y' + 2y = 0$.
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-gray-900 border border-gray-800">
+                        <strong class="text-emerald-300">مثال 6 و 7 و 8:</strong> $(\sin 3x + \cos 2x)' = 3\cos 3x - 2\sin 2x$؛ إثبات $(\tan x)' = \sec^2 x$؛ $(\frac{\cos x}{x})' = \frac{-x\sin x - \cos x}{x^2}$.
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-gray-900 border border-gray-800">
+                        <strong class="text-purple-300">مثال 9 و 10 والخروج:</strong> $(\cos(3-x^2))' = 2x\sin(3-x^2)$؛ $(\sqrt{\csc 2x})' = \frac{-\csc 2x\cot 2x}{\sqrt{\csc 2x}}$؛ بطاقة الخروج: $(x+2)^2 y = 2x-1$ و $y=\sin(2x)\cos(2x)$.
+                    </div>
+                </div>
+
+                <!-- اختبار سريع مثلثي تفاعلي -->
+                <div class="p-4 rounded-xl bg-cyan-950/25 border border-cyan-500/30 space-y-2">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <span class="text-sm font-bold text-cyan-300">اختبار سريع (المحاضرة 5): ما مشتقة $y = \cot^2(3x)$؟</span>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="checkQuiz('trig1', false, 'انتبه لإشارة السالب ولمعامل الزاوية 3 وقاعدة السلسلة.')" class="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs font-bold">$-2\cot(3x)\csc^2(3x)$</button>
+                            <button onclick="checkQuiz('trig1', false, 'مشتقة cot سالبة، لذا الناتج يحمل إشارة سالبة.')" class="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs font-bold">$+6\cot(3x)\csc^2(3x)$</button>
+                            <button onclick="checkQuiz('trig1', true, 'أحسنت! $2\cot(3x)(-\csc^2(3x))(3) = -6\cot(3x)\csc^2(3x)$.')" class="px-3 py-1.5 rounded-lg bg-emerald-600/30 hover:bg-emerald-600/40 border border-emerald-500/40 text-xs font-bold text-emerald-200">$-6\cot(3x)\csc^2(3x)$</button>
+                        </div>
+                    </div>
+                    <p id="quiz-feedback-trig1" class="text-xs text-gray-300"></p>
+                </div>
+            </article>
+
+            <!-- 5. اللوغاريتمات وقوانينها (المحاضرة السادسة + الصفحات 65-67) -->
+            <article id="ch-logs" class="math-chapter glass-panel rounded-2xl p-6 border border-gray-800 space-y-5" data-keywords="لوغاريتمات logarithms ln log تغيير الاساس 100 0.001 15">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-800 pb-3">
+                    <h3 class="text-xl sm:text-2xl font-extrabold text-amber-400 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-lg bg-amber-500/20 flex items-center justify-center text-sm">05</span>
+                        اللوغاريتمات وقوانينها (المحاضرة السادسة) — الصفحات 1 إلى 17 و 65 إلى 67
+                    </h3>
+                    <span class="text-xs text-gray-400">العشري والطبيعي • تغيير الأساس • إثباتات • بطاقة الخروج</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    <div class="math-formula-box">
+                        <div class="text-amber-300 font-bold mb-1">التحويل بين الصيغتين:</div>
+                        $$a^x = y \iff \log_a(y) = x \quad (a>0,\ a\ne 1,\ y>0)$$
+                        <p class="text-gray-300 mt-1">$10^2=100 \leftrightarrow \log_{10}(100)=2$ • $10^{-3}=0.001 \leftrightarrow \log_{10}(0.001)=-3$ • $32^{1/5}=2 \leftrightarrow \log_{32}(2)=\frac{1}{5}$</p>
+                    </div>
+                    <div class="math-formula-box">
+                        <div class="text-emerald-300 font-bold mb-1">الخواص وتغيير الأساس:</div>
+                        $$\log_a(xy)=\log_a x+\log_a y,\ \log_a\!\left(\frac{x}{y}\right)=\log_a x-\log_a y,\ \log_a(x^r)=r\log_a x,\ \log_a(x)=\frac{\ln x}{\ln a}$$
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                    <div class="p-3.5 rounded-xl bg-gray-900 border border-gray-800">
+                        <div class="font-bold text-white mb-1">إثبات المساواة اللوغاريتمية:</div>
+                        <p class="text-gray-300">$\log(64)-3\log(2)-2\log(4) = (6-3-4)\log 2 = -\log 2 = \log(1/2)$.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-gray-900 border border-gray-800">
+                        <div class="font-bold text-white mb-1">نشاط توحيد الأساس:</div>
+                        <p class="text-gray-300">$\frac{1}{\log_3(15)}+\frac{1}{\log_5(15)} = \frac{\ln 3+\ln 5}{\ln 15} = \frac{\ln 15}{\ln 15} = 1$.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-gray-900 border border-gray-800">
+                        <div class="font-bold text-white mb-1">بطاقة الخروج (المحاضرة 6):</div>
+                        <p class="text-gray-300">$\log_{1/2}(8)=x \Rightarrow x=-3$؛ و $\log_2(24)-\log_2(3)=\log_2(8)=3$.</p>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-xl bg-amber-950/25 border border-amber-500/30 space-y-2">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <span class="text-sm font-bold text-amber-300">اختبار سريع (المحاضرة 6): ما قيمة $\log_2(8+8)$؟</span>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="checkQuiz('log1', false, 'انتبه: لا نوزع اللوغاريتم على الجمع؛ نجمع أولاً $8+8=16$.')" class="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs font-bold">$6$</button>
+                            <button onclick="checkQuiz('log1', true, 'ممتاز! $\\log_2(8+8) = \\log_2(16) = \\log_2(2^4) = 4$.')" class="px-3 py-1.5 rounded-lg bg-emerald-600/30 hover:bg-emerald-600/40 border border-emerald-500/40 text-xs font-bold text-emerald-200">$4$</button>
+                            <button onclick="checkQuiz('log1', false, 'أعد المحاولة: $2^3 = 8$ وليس $16$.')" class="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs font-bold">$3$</button>
+                        </div>
+                    </div>
+                    <p id="quiz-feedback-log1" class="text-xs text-gray-300"></p>
+                </div>
+            </article>
+
+            <!-- المختبرات والرسوم المتحركة التفاعلية (4 مختبرات) -->
+            <article id="ch-labs" class="math-chapter glass-panel rounded-2xl p-6 border border-blue-500/30 space-y-6" data-keywords="مختبر رسوم متحركة لوغاريتم مصفوفات مماس دائرة وحدة">
+                <h3 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2">
+                    <i data-lucide="sparkles" class="text-emerald-400 w-6 h-6"></i>
+                    المختبرات والرسوم المتحركة التفاعلية للرياضيات
+                </h3>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- مختبر 1: الدالة الأسية ومعكوسها اللوغاريتمي -->
+                    <div class="p-4 rounded-2xl bg-gray-900/90 border border-gray-800 space-y-3">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <h4 class="font-bold text-emerald-300 text-sm">1. معكوس الدالة الأسية واللوغاريتمية ($y=a^x$ و $y=\log_a x$)</h4>
+                            <label class="text-xs text-gray-300 flex items-center gap-2">
+                                الأساس $a$: <strong id="base-a-val" class="text-amber-400">2.0</strong>
+                                <input type="range" id="base-a-slider" min="1.3" max="3.5" step="0.1" value="2.0" oninput="drawExpLogCanvas()" class="accent-emerald-500">
+                            </label>
+                        </div>
+                        <canvas id="canvas-exp-log" class="math-canvas"></canvas>
+                        <p class="text-[11px] text-gray-400">الأحمر: $y=a^x$ • الأخضر: $y=\log_a(x)$ • المتقطع: محور الانعكاس $y=x$.</p>
+                    </div>
+
+                    <!-- مختبر 2: محاكاة ضرب المصفوفات والمحدد -->
+                    <div class="p-4 rounded-2xl bg-gray-900/90 border border-gray-800 space-y-3">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <h4 class="font-bold text-blue-300 text-sm">2. محاكاة ضرب المصفوفات خطوة بخطوة</h4>
+                            <button onclick="stepMatrixAnim()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">الخطوة التالية</button>
+                        </div>
+                        <canvas id="canvas-matrix" class="math-canvas"></canvas>
+                        <p id="matrix-step-caption" class="text-[11px] text-blue-200"></p>
+                    </div>
+
+                    <!-- مختبر 3: المماس والمشتقة المتحركة -->
+                    <div class="p-4 rounded-2xl bg-gray-900/90 border border-gray-800 space-y-3">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <h4 class="font-bold text-purple-300 text-sm">3. المماس والمشتقة المتحركة لـ $f(x)=0.12x^3 - 0.3x + 1$</h4>
+                            <label class="text-xs text-gray-300 flex items-center gap-2">
+                                $x_0$: <strong id="tangent-x-val" class="text-purple-400">1.5</strong>
+                                <input type="range" id="tangent-x-slider" min="-2.5" max="2.5" step="0.1" value="1.5" oninput="drawTangentCanvas()" class="accent-purple-500">
+                            </label>
+                        </div>
+                        <canvas id="canvas-tangent" class="math-canvas"></canvas>
+                        <p id="tangent-info" class="text-[11px] text-purple-200"></p>
+                    </div>
+
+                    <!-- مختبر 4: دائرة الوحدة وتزامن sin و cos -->
+                    <div class="p-4 rounded-2xl bg-gray-900/90 border border-gray-800 space-y-3">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <h4 class="font-bold text-cyan-300 text-sm">4. دائرة الوحدة وتزامن $\sin\theta$ و $\cos\theta$</h4>
+                            <button onclick="toggleUnitCircleAnim()" id="btn-unit-anim" class="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold">إيقاف / تشغيل</button>
+                        </div>
+                        <canvas id="canvas-unit" class="math-canvas"></canvas>
+                        <p class="text-[11px] text-gray-400">توضيح العلاقة الهندسية بين الزاوية $\theta$ ومشتقتي الجيب وجيب التمام.</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- فهرس الصفحات الـ 67 من الملزمة -->
+            <article id="ch-index" class="math-chapter glass-panel rounded-2xl p-6 border border-amber-500/30 space-y-4" data-keywords="فهرس 67 صفحة محاضرة">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <h3 class="text-xl font-extrabold text-amber-300">الفهرس الكامل للملزمة المدمجة (67 صفحة)</h3>
+                    <span class="text-xs text-gray-400">انقر على أي نطاق لاستعراض ملخصه</span>
+                </div>
+                <div id="pdf-67-index-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+            </article>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- القسم الثالث: تسجيل المشتركين وتفعيل الاشتراك -->
+        <!-- ===================================================================== -->
+        <section id="section-activate" class="tab-section hidden space-y-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <div class="lg:col-span-6 glass-panel rounded-2xl p-6 sm:p-8 border border-gray-800 shadow-xl">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="p-3 rounded-xl bg-blue-500/20 text-blue-400">
+                            <i data-lucide="user-check" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-bold text-white">تفعيل اشتراك جديد أو الدخول</h2>
+                            <p class="text-xs sm:text-sm text-gray-400">أدخل اسمك الثلاثي وكود التفعيل الخاص بك لفتح جميع الأكواد</p>
+                        </div>
+                    </div>
+
+                    <form id="activation-form" onsubmit="handleSubscriberActivation(event)" class="space-y-5">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-300 mb-2">1. اختر نوع الباقة المطلوبة <span class="text-red-400">*</span></label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <label class="cursor-pointer relative">
+                                    <input type="radio" name="sub-plan-choice" value="monthly" checked onchange="syncPlanSelectionUI()" class="peer sr-only">
+                                    <div class="p-3.5 rounded-xl bg-gray-900/90 border-2 border-gray-700 peer-checked:border-blue-500 peer-checked:bg-blue-500/10 transition-all">
+                                        <div class="flex items-center justify-between mb-1">
+                                            <span class="text-sm font-bold text-white">اشتراك شهري</span>
+                                            <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-blue-500/20 text-blue-400">$3</span>
+                                        </div>
+                                        <div class="text-xs text-emerald-400 font-semibold"><span id="radio-monthly-iqd">4,500</span> د.ع (30 يوم)</div>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer relative">
+                                    <input type="radio" name="sub-plan-choice" value="yearly" onchange="syncPlanSelectionUI()" class="peer sr-only">
+                                    <div class="p-3.5 rounded-xl bg-gray-900/90 border-2 border-gray-700 peer-checked:border-emerald-500 peer-checked:bg-emerald-500/10 transition-all">
+                                        <div class="flex items-center justify-between mb-1">
+                                            <span class="text-sm font-bold text-white">اشتراك سنوي VIP</span>
+                                            <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400">$20</span>
+                                        </div>
+                                        <div class="text-xs text-emerald-400 font-semibold"><span id="radio-yearly-iqd">30,000</span> د.ع (365 يوم)</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-300 mb-2">2. الاسم الثلاثي للمشترك <span class="text-red-400">*</span></label>
+                            <input type="text" id="sub-fullname" required placeholder="مثال: علي حسن محمد" class="w-full bg-gray-900/90 border border-gray-700 focus:border-blue-500 rounded-xl px-4 py-3 text-white placeholder-gray-500 outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-300 mb-2">3. كود التفعيل السري <span class="text-red-400">*</span></label>
+                            <input type="text" id="sub-code" required placeholder="مثال: VIP-30D-DEMO2026IRAQ99" class="w-full bg-gray-900/90 border border-gray-700 focus:border-blue-500 rounded-xl px-4 py-3 text-emerald-400 font-mono text-left placeholder-gray-500 outline-none" dir="ltr">
+                        </div>
+
+                        <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-l from-blue-600 to-emerald-600 hover:from-blue-500 hover:to-emerald-500 text-white font-bold text-base shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2 transition-all">
+                            <i data-lucide="unlock" class="w-5 h-5"></i>
+                            <span>تفعيل الاشتراك والدخول للمنصة</span>
+                        </button>
+                    </form>
+
+                    <div id="active-user-card" class="hidden mt-6 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400">جلسة اشتراك نشطة</span>
+                            <button onclick="logoutSubscriber()" class="text-xs text-red-400 hover:underline font-semibold">تسجيل الخروج</button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
+                            <p class="text-gray-300">المشترك: <strong id="current-sub-name" class="text-white"></strong></p>
+                            <p class="text-gray-300">نوع الباقة: <strong id="current-sub-plan" class="text-blue-400"></strong></p>
+                            <p class="text-gray-300 font-mono">الرمز: <strong id="current-sub-code" class="text-emerald-300" dir="ltr"></strong></p>
+                            <p class="text-gray-300">المبلغ المدفوع: <strong id="current-sub-paid" class="text-amber-400"></strong></p>
+                        </div>
+                        <p class="text-xs text-gray-400 border-t border-emerald-500/20 pt-2">المتبقي على انتهاء اشتراكك: <strong id="current-sub-days" class="text-emerald-400 text-sm"></strong> يوم</p>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-6 space-y-5">
+                    <div class="payment-card-gradient rounded-2xl p-6 border border-emerald-500/30 relative overflow-hidden">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-1 rounded-lg bg-amber-400/20 border border-amber-400/30 text-amber-300 text-xs font-extrabold">بوابة الدفع الإلكتروني</span>
+                                <span id="public-payment-method" class="text-xs font-bold text-emerald-300 bg-emerald-500/15 px-2.5 py-1 rounded-lg">كي كارد (Qi Card)</span>
+                            </div>
+                            <i data-lucide="credit-card" class="w-6 h-6 text-amber-400"></i>
+                        </div>
+                        <div class="my-4">
+                            <span class="text-[11px] text-gray-400 block mb-1">رقم البطاقة / المحفظة للتحويل:</span>
+                            <div class="flex items-center justify-between gap-3 bg-black/40 border border-white/10 rounded-xl px-4 py-3">
+                                <code id="public-card-number" class="text-lg sm:text-xl font-mono font-extrabold text-white tracking-widest select-all" dir="ltr">7182 9401 5523 8810</code>
+                                <button type="button" onclick="copyPaymentCardNumber()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-xs flex items-center gap-1.5 shrink-0">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                    <span>نسخ الرقم</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-300">
+                            <div><span class="text-gray-400">باسم المستلم: </span><strong id="public-card-holder" class="text-white"></strong></div>
+                            <span id="public-payment-note" class="text-amber-300/90 font-semibold"></span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                            <i data-lucide="tag" class="text-emerald-400 w-5 h-5"></i>
+                            باقات الاشتراك المتوفرة
+                        </h3>
+                        <span class="text-xs bg-gray-800 border border-gray-700 px-3 py-1 rounded-lg text-gray-300">
+                            سعر الصرف: <strong id="display-exchange-rate" class="text-amber-400">1,500</strong> د.ع / $
+                        </span>
+                    </div>
+
+                    <div id="plan-card-monthly" onclick="selectPlanRadio('monthly')" class="cursor-pointer glass-panel rounded-2xl p-5 border-2 border-blue-500/50 transition-all">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-blue-500/20 text-blue-400 mb-2">الباقة الشهرية (30 يوماً)</span>
+                                <h4 class="text-lg font-bold text-white">اشتراك شهري شامل</h4>
+                                <p class="text-xs text-gray-400 mt-1">وصول كامل لجميع المشاريع البرمجية والمعاينة الحية لمدة شهر كامل.</p>
+                            </div>
+                            <div class="text-right sm:text-left shrink-0 bg-gray-900/90 p-3.5 rounded-xl border border-gray-800">
+                                <div class="text-2xl font-extrabold text-white">$3</div>
+                                <div class="text-xs font-bold text-emerald-400 mt-1"><span id="monthly-iqd-price">4,500</span> د.ع</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="plan-card-yearly" onclick="selectPlanRadio('yearly')" class="cursor-pointer glass-panel rounded-2xl p-5 border border-gray-800 hover:border-emerald-500/40 transition-all">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 mb-2">الباقة السنوية (365 يوماً)</span>
+                                <h4 class="text-lg font-bold text-white">اشتراك سنوي VIP</h4>
+                                <p class="text-xs text-gray-400 mt-1">تصفح وتعلم جميع الأكواد والمشاريع طوال العام مع التحديثات المستمرة.</p>
+                            </div>
+                            <div class="text-right sm:text-left shrink-0 bg-gray-900/90 p-3.5 rounded-xl border border-emerald-500/30">
+                                <div class="text-2xl font-extrabold text-white">$20</div>
+                                <div class="text-xs font-bold text-emerald-400 mt-1"><span id="yearly-iqd-price">30,000</span> د.ع</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- القسم الرابع: معلومات الاشتراكات -->
+        <!-- ===================================================================== -->
+        <section id="section-subscriptions" class="tab-section hidden space-y-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="glass-panel p-5 rounded-2xl border border-gray-800">
+                    <div class="text-xs text-gray-400 mb-1">إجمالي المشتركين المسجلين</div>
+                    <div id="stat-total-subs" class="text-2xl font-extrabold text-white">0</div>
+                </div>
+                <div class="glass-panel p-5 rounded-2xl border border-gray-800">
+                    <div class="text-xs text-gray-400 mb-1">الاشتراكات النشطة حالياً</div>
+                    <div id="stat-active-subs" class="text-2xl font-extrabold text-emerald-400">0</div>
+                </div>
+                <div class="glass-panel p-5 rounded-2xl border border-gray-800">
+                    <div class="text-xs text-gray-400 mb-1">الاشتراكات المنتهية</div>
+                    <div id="stat-expired-subs" class="text-2xl font-extrabold text-amber-400">0</div>
+                </div>
+                <div class="glass-panel p-5 rounded-2xl border border-gray-800">
+                    <div class="text-xs text-gray-400 mb-1">الحسابات المحظورة</div>
+                    <div id="stat-banned-subs" class="text-2xl font-extrabold text-red-400">0</div>
+                </div>
+            </div>
+
+            <div class="glass-panel rounded-2xl border border-gray-800 overflow-hidden shadow-xl">
+                <div class="p-5 border-b border-gray-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                            <i data-lucide="clipboard-list" class="text-blue-400 w-6 h-6"></i>
+                            سجل المشتركين وحالة الاشتراكات
+                        </h2>
+                    </div>
+                    <input type="text" id="public-sub-search" onkeyup="renderSubscriptionsTable()" placeholder="بحث بالاسم الثلاثي..." class="bg-gray-900 border border-gray-700 rounded-xl px-4 py-2 text-sm text-white placeholder-gray-500 outline-none focus:border-blue-500">
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right border-collapse">
+                        <thead>
+                            <tr class="bg-gray-900/90 text-gray-400 text-xs uppercase border-b border-gray-800">
+                                <th class="py-3.5 px-4 font-bold">الاسم الثلاثي للمشترك</th>
+                                <th class="py-3.5 px-4 font-bold">كود التفعيل</th>
+                                <th class="py-3.5 px-4 font-bold">نوع الباقة</th>
+                                <th class="py-3.5 px-4 font-bold">القيمة (دولار / عراقي)</th>
+                                <th class="py-3.5 px-4 font-bold">تاريخ التفعيل</th>
+                                <th class="py-3.5 px-4 font-bold">الأيام المتبقية</th>
+                                <th class="py-3.5 px-4 font-bold">الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="public-subscriptions-tbody" class="divide-y divide-gray-800/70 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- القسم الخامس: لوحة تحكم المطور -->
+        <!-- ===================================================================== -->
+        <section id="section-developer" class="tab-section hidden space-y-8">
+            <div class="rounded-2xl p-5 bg-gradient-to-l from-amber-500/15 via-gray-900 to-blue-500/15 border border-amber-500/30 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="p-3 rounded-xl bg-amber-500/20 text-amber-400">
+                        <i data-lucide="terminal" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-extrabold text-white">لوحة تحكم المطور (Developer Mode)</h2>
+                        <p class="text-xs text-amber-300/80">إدارة الأكواد، توليد الرموز العشوائية، حظر المستخدمين، وتعديل سعر الصرف وبطاقة الدفع والدروس.</p>
+                    </div>
+                </div>
+                <button onclick="exitDeveloperMode()" class="px-4 py-2 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-400 border border-red-500/30 text-sm font-bold flex items-center gap-2">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    <span>قفل وضع المطور</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-6 glass-panel rounded-2xl p-6 border border-gray-800 space-y-5">
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i data-lucide="sparkles" class="text-emerald-400 w-5 h-5"></i>
+                        مولد رموز التفعيل الطويلة والعشوائية
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <select id="dev-plan-select" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 text-sm text-white outline-none">
+                            <option value="monthly">باقة شهرية (30 يوم) - $3</option>
+                            <option value="yearly">باقة سنوية (365 يوم) - $20</option>
+                        </select>
+                        <button onclick="generateSecureActivationCode()" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2">
+                            <i data-lucide="cpu" class="w-4 h-4"></i>
+                            <span>توليد كود عشوائي طويل</span>
+                        </button>
+                    </div>
+
+                    <div id="generated-code-box" class="hidden p-4 rounded-xl bg-gray-950 border border-emerald-500/40 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div class="overflow-x-auto w-full">
+                            <span class="text-xs text-gray-400 block mb-1">الكود الجديد:</span>
+                            <code id="newly-generated-code" class="text-sm sm:text-base font-mono font-bold text-emerald-400 select-all"></code>
+                        </div>
+                        <button onclick="copyNewlyGeneratedCode()" class="px-4 py-2 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-bold shrink-0">نسخ الكود</button>
+                    </div>
+
+                    <div>
+                        <h4 class="text-xs font-bold text-gray-400 mb-2">الرموز المولدة غير المستخدمة (<span id="unused-codes-count">0</span>):</h4>
+                        <div id="unused-codes-list" class="max-h-44 overflow-y-auto space-y-2 pr-1"></div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-6 glass-panel rounded-2xl p-6 border border-gray-800 space-y-5">
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i data-lucide="credit-card" class="text-amber-400 w-5 h-5"></i>
+                        إدارة بطاقة كي كارد وسعر الصرف
+                    </h3>
+
+                    <form onsubmit="savePaymentSettings(event)" class="space-y-3 bg-gray-900/70 p-4 rounded-xl border border-gray-800">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <input type="text" id="dev-payment-method" required placeholder="طريقة الدفع" class="w-full bg-gray-950 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                            <input type="text" id="dev-card-number" required placeholder="رقم البطاقة" class="w-full bg-gray-950 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-amber-300 font-mono" dir="ltr">
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <input type="text" id="dev-card-holder" required placeholder="اسم المستلم" class="w-full bg-gray-950 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                            <input type="text" id="dev-payment-note" placeholder="ملاحظة الدفع" class="w-full bg-gray-950 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                        </div>
+                        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-l from-amber-500 to-orange-500 text-gray-950 font-extrabold text-xs sm:text-sm">حفظ وتحديث بيانات البطاقة</button>
+                    </form>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 mb-1.5">سعر صرف 1 دولار بالدينار العراقي</label>
+                        <div class="flex gap-2">
+                            <input type="number" id="dev-exchange-input" min="100" step="10" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-2.5 text-white font-bold">
+                            <button onclick="updateExchangeRate()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm shrink-0">تحديث الصرف</button>
+                        </div>
+                        <div class="flex justify-between text-xs text-gray-400 mt-2 px-1">
+                            <span>الشهري ($3): <strong id="dev-preview-monthly" class="text-emerald-400">4,500</strong> د.ع</span>
+                            <span>السنوي ($20): <strong id="dev-preview-yearly" class="text-emerald-400">30,000</strong> د.ع</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-6 border border-gray-800 space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 id="project-form-heading" class="text-lg font-bold text-white flex items-center gap-2">
+                        <i data-lucide="palette" class="text-blue-400 w-5 h-5"></i>
+                        إضافة وتخصيص درس / مادة جديدة في واجهة العرض
+                    </h3>
+                    <button type="button" id="cancel-edit-proj-btn" onclick="resetProjectForm()" class="hidden px-3 py-1.5 rounded-lg bg-gray-800 text-xs text-amber-400 font-bold">إلغاء التعديل</button>
+                </div>
+
+                <form id="add-project-form" onsubmit="handleSaveProject(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <input type="hidden" id="edit-proj-id" value="">
+                    <div class="lg:col-span-6 space-y-4">
+                        <input type="text" id="proj-title" oninput="updateTitleLivePreview()" required placeholder="عنوان الدرس أو المادة" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white">
+
+                        <div class="p-4 rounded-xl bg-gray-900/90 border border-blue-500/30 space-y-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <select id="proj-title-font" onchange="updateTitleLivePreview()" class="w-full bg-gray-950 border border-gray-700 rounded-lg px-2.5 py-2 text-xs text-white">
+                                    <option value="'Cairo', sans-serif">Cairo</option>
+                                    <option value="'Tajawal', sans-serif">Tajawal</option>
+                                    <option value="'Changa', sans-serif">Changa</option>
+                                    <option value="'IBM Plex Sans Arabic', sans-serif">IBM Plex</option>
+                                    <option value="'Amiri', serif">Amiri</option>
+                                </select>
+                                <div>
+                                    <label class="block text-[11px] text-gray-400">الحجم (<span id="proj-size-label">20</span>px)</label>
+                                    <input type="range" id="proj-title-size" min="15" max="32" value="20" oninput="updateTitleLivePreview()" class="w-full accent-blue-500">
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <input type="color" id="proj-title-color" value="#60a5fa" oninput="updateTitleLivePreview()" class="w-9 h-8 rounded cursor-pointer bg-transparent border-0">
+                                    <button type="button" onclick="setQuickTitleColor('#34d399')" class="w-5 h-5 rounded-full bg-emerald-400"></button>
+                                    <button type="button" onclick="setQuickTitleColor('#fbbf24')" class="w-5 h-5 rounded-full bg-amber-400"></button>
+                                </div>
+                            </div>
+                            <div class="p-3 rounded-lg bg-gray-950 border border-gray-800 text-center">
+                                <div id="proj-title-live-preview" style="font-family: 'Cairo', sans-serif; font-size: 20px; color: #60a5fa;" class="font-bold truncate">معاينة عنوان الدرس</div>
+                            </div>
+                        </div>
+
+                        <textarea id="proj-desc" rows="3" required placeholder="وصف تعليمي للمادة..." class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white"></textarea>
+                        <button type="submit" id="proj-submit-btn" class="w-full py-3 px-5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm">نشر الدرس في واجهة العرض</button>
+                    </div>
+                    <div class="lg:col-span-6">
+                        <textarea id="proj-code" required placeholder="<!DOCTYPE html>..." class="code-editor min-h-[280px] w-full bg-gray-950 border border-gray-700 rounded-xl p-4 text-xs text-emerald-300"></textarea>
+                    </div>
+                </form>
+
+                <div class="border-t border-gray-800 pt-5">
+                    <h4 class="text-sm font-bold text-gray-300 mb-3">الدروس المنشورة حالياً:</h4>
+                    <div id="dev-projects-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                </div>
+            </div>
+
+            <div class="glass-panel rounded-2xl border border-gray-800 overflow-hidden">
+                <div class="p-5 border-b border-gray-800">
+                    <h3 class="text-lg font-bold text-white">إدارة المشتركين والحظر الفوري</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right border-collapse">
+                        <thead>
+                            <tr class="bg-gray-900 text-gray-400 text-xs uppercase border-b border-gray-800">
+                                <th class="py-3.5 px-4">الاسم الثلاثي</th>
+                                <th class="py-3.5 px-4">كود التفعيل الكامل</th>
+                                <th class="py-3.5 px-4">الباقة</th>
+                                <th class="py-3.5 px-4">المتبقي</th>
+                                <th class="py-3.5 px-4">الحالة</th>
+                                <th class="py-3.5 px-4 text-center">إجراءات المطور</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dev-subscribers-tbody" class="divide-y divide-gray-800 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- نافذة رمز المطور -->
+    <div id="dev-auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="glass-panel rounded-2xl max-w-md w-full p-6 border border-amber-500/40 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5 text-amber-400">
+                    <i data-lucide="shield-alert" class="w-6 h-6"></i>
+                    <h3 class="text-lg font-bold text-white">التحقق من هوية المطور</h3>
+                </div>
+                <button onclick="closeDevModal()" class="text-gray-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="verifyDeveloperPasscode(event)" class="space-y-4">
+                <input type="password" id="dev-passcode-input" required placeholder="أدخل رمز المطور السري..." class="w-full bg-gray-950 border border-gray-700 rounded-xl px-4 py-3 text-white text-center font-mono outline-none" dir="ltr">
+                <div class="flex gap-2">
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-gray-950 font-bold text-sm">دخول لوحة المطور</button>
+                    <button type="button" onclick="closeDevModal()" class="px-4 py-2.5 rounded-xl bg-gray-800 text-gray-300 text-sm font-semibold">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer class="border-t border-gray-800/80 py-5 mt-12 text-center text-xs text-gray-500">
+        <p>منصة الأكواد التعليمية وقسم الرياضيات الشامل &copy; 2026</p>
+    </footer>
+
+    <script>
+        const STORAGE_KEYS = {
+            PROJECTS: 'edu_platform_projects_v2',
+            CODES: 'edu_platform_codes_v2',
+            EXCHANGE_RATE: 'edu_platform_iqd_rate_v2',
+            PAYMENT_INFO: 'edu_platform_payment_info_v2',
+            CURRENT_SESSION: 'edu_platform_active_session_v2',
+            DEV_UNLOCKED: 'edu_platform_dev_unlocked_v2'
+        };
+
+        let state = {
+            projects: [],
+            codes: [],
+            exchangeRate: 1500,
+            paymentInfo: {
+                method: 'كي كارد (Qi Card)',
+                cardNumber: '7182 9401 5523 8810',
+                cardHolder: 'إدارة منصة الأكواد التعليمية',
+                note: 'أرسل صورة الوصل لاستلام كود التفعيل'
+            },
+            currentSession: null,
+            isDevMode: false,
+            activeProjectId: null
+        };
+
+        // فهرس الصفحات الـ 67 من All_Math_Lectures_Merged.pdf
+        const PDF_67_INDEX = [
+            { pages: 'ص 1 – 3', title: 'المحاضرة 6: اللوغاريتمات، المسار، نواتج التعلم، التعريف' },
+            { pages: 'ص 4 – 6', title: 'المعنى الهندسي لمعكوس الدالة الأسية والتحويل بين الصيغ' },
+            { pages: 'ص 7 – 9', title: 'اختبار الأس السالب، قانونا الضرب والقسمة، القوة والجذر' },
+            { pages: 'ص 10 – 12', title: 'اللوغاريتم العشري والطبيعي، تطبيق حاصل الضرب، إثبات المساواة' },
+            { pages: 'ص 13 – 17', title: 'تغيير الأساس، نشاط توحيد الأساس، اختبار، بطاقة الخروج، الخلاصة' },
+            { pages: 'ص 18 – 21', title: 'المصفوفات: التعريف، التساوي، الأنواع، الجمع والضرب بعدد' },
+            { pages: 'ص 22 – 26', title: 'طرح المصفوفات، ضرب المصفوفات، مصفوفة الوحدة، إيجاد x, y, z' },
+            { pages: 'ص 27 – 30', title: 'تطبيقات المحددات، المحدد الثنائي والثلاثي (تجزئة وتدوير)، كرامر' },
+            { pages: 'ص 31 – 36', title: 'حل أنظمة 3×3 بطريقة كرامر (أمثلة 1 و 2 و 3 + التحقيق)' },
+            { pages: 'ص 37 – 40', title: 'التفاضل: قواعد الاشتقاق 1–10، الكسور، الجذور، قاعدة السلسلة' },
+            { pages: 'ص 41 – 44', title: 'التفاضل الضمني، المشتقات العليا، مشتقات النسب المثلثية' },
+            { pages: 'ص 45 – 47', title: 'أمثلة مثلثية (1–10) وإثبات مشتقة الظل وقاعدة القسمة' },
+            { pages: 'ص 48 – 54', title: 'المحاضرة 5: الدوال المثلثية والمشتقات العليا (شرائح 1–7)' },
+            { pages: 'ص 55 – 64', title: 'إثبات العلاقة التفاضلية، القسمة، السلسلة، الخروج، الخلاصة (8–17)' },
+            { pages: 'ص 65 – 67', title: 'ملحق الملزمة: اللوغاريتمات، خواصها، إثباتات وتوحيد الأساس' }
+        ];
+
+        function initDefaultData() {
+            if (!localStorage.getItem(STORAGE_KEYS.EXCHANGE_RATE)) localStorage.setItem(STORAGE_KEYS.EXCHANGE_RATE, '1500');
+            if (!localStorage.getItem(STORAGE_KEYS.PAYMENT_INFO)) localStorage.setItem(STORAGE_KEYS.PAYMENT_INFO, JSON.stringify(state.paymentInfo));
+            if (!localStorage.getItem(STORAGE_KEYS.PROJECTS)) {
+                localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify([
+                    {
+                        id: 'proj-1',
+                        title: 'ساعة رقمية تفاعلية بتصميم نيون',
+                        titleStyle: { fontFamily: "'Cairo', sans-serif", fontSize: 20, color: '#38bdf8' },
+                        description: 'مشروع تعليمي يوضح استخدام setInterval وتنسيق الوقت والتاريخ.',
+                        code: `<!DOCTYPE html><html lang="ar" dir="rtl"><body style="margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#0f172a;color:#38bdf8;font-family:sans-serif;"><div id="c" style="font-size:3.5rem;font-weight:bold;"></div><script>setInterval(()=>document.getElementById('c').textContent=new Date().toLocaleTimeString(),1000);<\/script></body></html>`
+                    }
+                ]));
+            }
+            if (!localStorage.getItem(STORAGE_KEYS.CODES)) {
+                const now = Date.now(), dayMs = 86400000;
+                localStorage.setItem(STORAGE_KEYS.CODES, JSON.stringify([
+                    { code: 'VIP-30D-DEMO2026IRAQ99', plan: 'monthly', durationDays: 30, usdPrice: 3, isUsed: false, assignedTo: null, activatedAt: null, expiresAt: null, isBanned: false },
+                    { code: 'VIP-365D-YEAR2026IRAQ88', plan: 'yearly', durationDays: 365, usdPrice: 20, isUsed: false, assignedTo: null, activatedAt: null, expiresAt: null, isBanned: false },
+                    { code: 'VIP-30D-4F1E9D8C7B6A5012', plan: 'monthly', durationDays: 30, usdPrice: 3, paidIqdAtActivation: 4500, isUsed: true, assignedTo: 'سارة علي محمود', activatedAt: now - 5*dayMs, expiresAt: now + 25*dayMs, isBanned: false }
+                ]));
+            }
+        }
+
+        function loadState() {
+            initDefaultData();
+            state.projects = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROJECTS) || '[]');
+            state.codes = JSON.parse(localStorage.getItem(STORAGE_KEYS.CODES) || '[]');
+            state.exchangeRate = parseFloat(localStorage.getItem(STORAGE_KEYS.EXCHANGE_RATE) || '1500');
+            const savedPayment = localStorage.getItem(STORAGE_KEYS.PAYMENT_INFO);
+            if (savedPayment) state.paymentInfo = JSON.parse(savedPayment);
+            const savedSession = localStorage.getItem(STORAGE_KEYS.CURRENT_SESSION);
+            state.currentSession = savedSession ? JSON.parse(savedSession) : null;
+            state.isDevMode = sessionStorage.getItem(STORAGE_KEYS.DEV_UNLOCKED) === 'true';
+        }
+
+        function saveProjects() { localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(state.projects)); }
+        function saveCodes() { localStorage.setItem(STORAGE_KEYS.CODES, JSON.stringify(state.codes)); }
+
+        function hasValidAccess() {
+            if (state.isDevMode) return true;
+            if (!state.currentSession) return false;
+            const rec = state.codes.find(c => c.code === state.currentSession.code);
+            return !!(rec && !rec.isBanned && rec.assignedTo === state.currentSession.fullName && Date.now() <= rec.expiresAt);
+        }
+
+        function getRemainingDays(expiresAt) {
+            if (!expiresAt) return 0;
+            return Math.max(0, Math.ceil((expiresAt - Date.now()) / 86400000));
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-950/95 border-emerald-500 text-emerald-200',
+                error: 'bg-red-950/95 border-red-500 text-red-200',
+                warning: 'bg-amber-950/95 border-amber-500 text-amber-200',
+                info: 'bg-blue-950/95 border-blue-500 text-blue-200'
+            };
+            const toast = document.createElement('div');
+            toast.className = `toast-enter pointer-events-auto p-4 rounded-xl border shadow-2xl text-sm font-semibold ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3800);
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`section-${tabName}`).classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600/20', 'text-blue-400', 'border-blue-500/30');
+            });
+            const active = document.getElementById(`nav-${tabName}`);
+            if (active && tabName !== 'developer' && tabName !== 'math') {
+                active.classList.add('bg-blue-600/20', 'text-blue-400', 'border', 'border-blue-500/30');
+            }
+            renderAll();
+            if (tabName === 'math') {
+                setTimeout(() => {
+                    drawExpLogCanvas();
+                    drawMatrixCanvas();
+                    drawTangentCanvas();
+                    if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise();
+                }, 80);
+            }
+        }
+
+        function scrollToMathSection(id) {
+            document.querySelectorAll('.math-chapter').forEach(el => el.classList.remove('hidden'));
+            if (id !== 'all') {
+                const target = document.getElementById(id);
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function filterMathChapters() {
+            const q = document.getElementById('math-search-input').value.trim().toLowerCase();
+            document.querySelectorAll('.math-chapter').forEach(el => {
+                const hay = (el.textContent + ' ' + (el.dataset.keywords || '')).toLowerCase();
+                el.classList.toggle('hidden', q && !hay.includes(q));
+            });
+        }
+
+        function checkQuiz(id, isCorrect, msg) {
+            const el = document.getElementById(`quiz-feedback-${id}`);
+            el.className = `text-xs font-bold ${isCorrect ? 'text-emerald-400' : 'text-amber-400'}`;
+            el.textContent = msg;
+            if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([el]);
+        }
+
+        // مختبر 1: الأسية واللوغاريتمية
+        function drawExpLogCanvas() {
+            const canvas = document.getElementById('canvas-exp-log');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const a = parseFloat(document.getElementById('base-a-slider').value) || 2;
+            document.getElementById('base-a-val').textContent = a.toFixed(1);
+            const w = canvas.width = canvas.clientWidth || 500;
+            const h = canvas.height = 320;
+            const cx = w / 2, cy = h / 2, s = 38;
+            ctx.clearRect(0, 0, w, h);
+
+            ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 1;
+            for (let x = 0; x < w; x += s) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+            for (let y = 0; y < h; y += s) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+            ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
+
+            // y = x
+            ctx.strokeStyle = '#94a3b8'; ctx.setLineDash([5, 5]);
+            ctx.beginPath(); ctx.moveTo(0, cy + cx); ctx.lineTo(w, cy - (w - cx)); ctx.stroke();
+            ctx.setLineDash([]);
+
+            // y = a^x
+            ctx.strokeStyle = '#f87171'; ctx.lineWidth = 2.5; ctx.beginPath();
+            for (let px = 0; px <= w; px += 2) {
+                const x = (px - cx) / s;
+                const y = Math.pow(a, x);
+                const py = cy - y * s;
+                if (py > -200 && py < h + 200) (px === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py));
+            }
+            ctx.stroke();
+
+            // y = log_a(x)
+            ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.5; ctx.beginPath();
+            let started = false;
+            for (let px = 0; px <= w; px += 2) {
+                const x = (px - cx) / s;
+                if (x <= 0.02) continue;
+                const y = Math.log(x) / Math.log(a);
+                const py = cy - y * s;
+                if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+        }
+
+        // مختبر 2: ضرب المصفوفات خطوة بخطوة
+        let matrixStep = 0;
+        const matrixSteps = [
+            { r: 0, c: 0, text: 'الخطوة 1: الصف 1 من A × العمود 1 من B = (2×1) + (-3×2) = -4' },
+            { r: 0, c: 1, text: 'الخطوة 2: الصف 1 من A × العمود 2 من B = (2×0) + (-3×1) = -3' },
+            { r: 0, c: 2, text: 'الخطوة 3: الصف 1 من A × العمود 3 من B = (2×3) + (-3×0) = 6' },
+            { r: 1, c: 0, text: 'الخطوة 4: الصف 2 من A × العمود 1 من B = (4×1) + (5×2) = 14' },
+            { r: 1, c: 1, text: 'الخطوة 5: الصف 2 من A × العمود 2 من B = (4×0) + (5×1) = 5' },
+            { r: 1, c: 2, text: 'الخطوة 6: الصف 2 من A × العمود 3 من B = (4×3) + (5×0) = 12' }
+        ];
+        function stepMatrixAnim() { matrixStep = (matrixStep + 1) % matrixSteps.length; drawMatrixCanvas(); }
+        function drawMatrixCanvas() {
+            const canvas = document.getElementById('canvas-matrix');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width = canvas.clientWidth || 500;
+            const h = canvas.height = 320;
+            ctx.clearRect(0, 0, w, h);
+
+            const st = matrixSteps[matrixStep];
+            const A = [[2, -3], [4, 5]];
+            const B = [[1, 0, 3], [2, 1, 0]];
+            const C = [[-4, -3, 6], [14, 5, 12]];
+
+            const drawGrid = (mat, ox, oy, highlightRow, highlightCol, isResult) => {
+                mat.forEach((row, r) => row.forEach((val, c) => {
+                    const x = ox + c * 46, y = oy + r * 42;
+                    let active = isResult ? (r === st.r && c === st.c) : (highlightRow === r || highlightCol === c);
+                    ctx.fillStyle = active ? 'rgba(59,130,246,0.35)' : 'rgba(30,41,59,0.9)';
+                    ctx.strokeStyle = active ? '#60a5fa' : '#475569';
+                    ctx.lineWidth = active ? 2 : 1;
+                    ctx.fillRect(x, y, 42, 36); ctx.strokeRect(x, y, 42, 36);
+                    ctx.fillStyle = '#fff'; ctx.font = 'bold 14px Fira Code'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                    ctx.fillText(val, x + 21, y + 18);
+                }));
+            };
+
+            ctx.fillStyle = '#94a3b8'; ctx.font = '13px Cairo'; ctx.textAlign = 'right';
+            ctx.fillText('A (2×2)', 115, 45);
+            drawGrid(A, 25, 60, st.r, null, false);
+
+            ctx.fillText('B (2×3)', 285, 45);
+            drawGrid(B, 155, 60, null, st.c, false);
+
+            ctx.fillText('A×B (2×3)', 330, 185);
+            drawGrid(C, 195, 200, null, null, true);
+
+            document.getElementById('matrix-step-caption').textContent = st.text;
+        }
+
+        // مختبر 3: المماس المتحرك
+        function drawTangentCanvas() {
+            const canvas = document.getElementById('canvas-tangent');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const x0 = parseFloat(document.getElementById('tangent-x-slider').value) || 1.5;
+            document.getElementById('tangent-x-val').textContent = x0.toFixed(1);
+            const w = canvas.width = canvas.clientWidth || 500;
+            const h = canvas.height = 320;
+            const cx = w / 2, cy = h / 2, s = 45;
+            ctx.clearRect(0, 0, w, h);
+
+            ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
+
+            const f = x => 0.12 * x * x * x - 0.3 * x + 1;
+            const df = x => 0.36 * x * x - 0.3;
+
+            ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 2.5; ctx.beginPath();
+            for (let px = 0; px <= w; px += 2) {
+                const x = (px - cx) / s, py = cy - f(x) * s;
+                px === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+
+            const y0 = f(x0), m = df(x0);
+            ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cx + (x0 - 2.5) * s, cy - (y0 + m * (-2.5)) * s);
+            ctx.lineTo(cx + (x0 + 2.5) * s, cy - (y0 + m * (2.5)) * s);
+            ctx.stroke();
+
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath(); ctx.arc(cx + x0 * s, cy - y0 * s, 6, 0, Math.PI * 2); ctx.fill();
+
+            document.getElementById('tangent-info').textContent = `عند x₀ = ${x0.toFixed(1)} ، قيمة f(x₀) = ${y0.toFixed(2)} ، وميل المماس f'(x₀) = ${m.toFixed(2)}`;
+        }
+
+        // مختبر 4: دائرة الوحدة المتحركة
+        let unitAngle = 0, unitRunning = true;
+        function toggleUnitCircleAnim() { unitRunning = !unitRunning; }
+        function animateUnitLoop() {
+            const canvas = document.getElementById('canvas-unit');
+            if (canvas && !document.getElementById('section-math').classList.contains('hidden')) {
+                const ctx = canvas.getContext('2d');
+                const w = canvas.width = canvas.clientWidth || 500;
+                const h = canvas.height = 320;
+                ctx.clearRect(0, 0, w, h);
+
+                const r = 85, cx = 135, cy = h / 2;
+                ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+
+                const px = cx + Math.cos(unitAngle) * r;
+                const py = cy - Math.sin(unitAngle) * r;
+                ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
+
+                // رسم منحنى sin و cos
+                const ox = 255, gw = Math.max(120, w - ox - 20);
+                ctx.strokeStyle = '#334155'; ctx.beginPath(); ctx.moveTo(ox, cy); ctx.lineTo(ox + gw, cy); ctx.stroke();
+
+                ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2; ctx.beginPath();
+                for (let i = 0; i <= gw; i += 3) {
+                    const t = unitAngle - (gw - i) * 0.025;
+                    const y = cy - Math.sin(t) * r;
+                    i === 0 ? ctx.moveTo(ox + i, y) : ctx.lineTo(ox + i, y);
+                }
+                ctx.stroke();
+
+                ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.beginPath();
+                for (let i = 0; i <= gw; i += 3) {
+                    const t = unitAngle - (gw - i) * 0.025;
+                    const y = cy - Math.cos(t) * r;
+                    i === 0 ? ctx.moveTo(ox + i, y) : ctx.lineTo(ox + i, y);
+                }
+                ctx.stroke();
+
+                if (unitRunning) unitAngle += 0.025;
+            }
+            requestAnimationFrame(animateUnitLoop);
+        }
+
+        // وظائف المطور والاشتراكات والمشاريع
+        function handleDevNavClick() {
+            if (state.isDevMode) switchTab('developer');
+            else {
+                const m = document.getElementById('dev-auth-modal');
+                m.classList.remove('hidden'); m.classList.add('flex');
+                document.getElementById('dev-passcode-input').value = '';
+                document.getElementById('dev-passcode-input').focus();
+            }
+        }
+        function closeDevModal() { const m = document.getElementById('dev-auth-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+        function verifyDeveloperPasscode(e) {
+            e.preventDefault();
+            if (document.getElementById('dev-passcode-input').value.trim() === DEVELOPER_PASSCODE) {
+                state.isDevMode = true; sessionStorage.setItem(STORAGE_KEYS.DEV_UNLOCKED, 'true');
+                closeDevModal(); showToast('مرحباً بك في وضع المطور!', 'success'); switchTab('developer');
+            } else showToast('رمز الدخول غير صحيح!', 'error');
+        }
+        function exitDeveloperMode() { state.isDevMode = false; sessionStorage.removeItem(STORAGE_KEYS.DEV_UNLOCKED); switchTab('showcase'); }
+
+        function generateSecureActivationCode() {
+            const plan = document.getElementById('dev-plan-select').value;
+            const arr = new Uint8Array(10); crypto.getRandomValues(arr);
+            const hex = Array.from(arr, b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+            const fullCode = (plan === 'yearly' ? 'VIP-365D-' : 'VIP-30D-') + hex;
+            state.codes.unshift({ code: fullCode, plan, durationDays: plan === 'yearly' ? 365 : 30, usdPrice: plan === 'yearly' ? 20 : 3, isUsed: false, assignedTo: null, activatedAt: null, expiresAt: null, isBanned: false });
+            saveCodes();
+            document.getElementById('generated-code-box').classList.remove('hidden');
+            document.getElementById('newly-generated-code').textContent = fullCode;
+            showToast('تم توليد كود تفعيل عشوائي طويل!', 'success');
+            renderDeveloperPanel();
+        }
+        function copyNewlyGeneratedCode() { copyText(document.getElementById('newly-generated-code').textContent, 'تم نسخ الكود!'); }
+        function copyPaymentCardNumber() { copyText(state.paymentInfo.cardNumber, 'تم نسخ رقم البطاقة!'); }
+        function copyText(text, msg) {
+            const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); showToast(msg, 'success'); } catch { showToast('تعذر النسخ', 'error'); }
+            document.body.removeChild(ta);
+        }
+
+        function updateExchangeRate() {
+            const r = parseFloat(document.getElementById('dev-exchange-input').value);
+            if (!r || r <= 0) return showToast('أدخل سعر صرف صحيح', 'error');
+            state.exchangeRate = r; localStorage.setItem(STORAGE_KEYS.EXCHANGE_RATE, String(r));
+            showToast('تم تحديث سعر الصرف!', 'success'); renderAll();
+        }
+        function savePaymentSettings(e) {
+            e.preventDefault();
+            state.paymentInfo = {
+                method: document.getElementById('dev-payment-method').value.trim(),
+                cardNumber: document.getElementById('dev-card-number').value.trim(),
+                cardHolder: document.getElementById('dev-card-holder').value.trim(),
+                note: document.getElementById('dev-payment-note').value.trim()
+            };
+            localStorage.setItem(STORAGE_KEYS.PAYMENT_INFO, JSON.stringify(state.paymentInfo));
+            showToast('تم تحديث بيانات البطاقة!', 'success'); renderAll();
+        }
+
+        function updateTitleLivePreview() {
+            const el = document.getElementById('proj-title-live-preview');
+            const sz = document.getElementById('proj-title-size').value;
+            document.getElementById('proj-size-label').textContent = sz;
+            el.textContent = document.getElementById('proj-title').value.trim() || 'معاينة عنوان الدرس';
+            el.style.fontFamily = document.getElementById('proj-title-font').value;
+            el.style.fontSize = sz + 'px';
+            el.style.color = document.getElementById('proj-title-color').value;
+        }
+        function setQuickTitleColor(hex) { document.getElementById('proj-title-color').value = hex; updateTitleLivePreview(); }
+
+        function handleSaveProject(e) {
+            e.preventDefault();
+            const editId = document.getElementById('edit-proj-id').value;
+            const proj = {
+                id: editId || ('proj-' + Date.now()),
+                title: document.getElementById('proj-title').value.trim(),
+                titleStyle: {
+                    fontFamily: document.getElementById('proj-title-font').value,
+                    fontSize: parseInt(document.getElementById('proj-title-size').value, 10) || 20,
+                    color: document.getElementById('proj-title-color').value || '#60a5fa'
+                },
+                description: document.getElementById('proj-desc').value.trim(),
+                code: document.getElementById('proj-code').value.trim()
+            };
+            if (editId) {
+                const idx = state.projects.findIndex(p => p.id === editId);
+                if (idx !== -1) state.projects[idx] = proj;
+            } else state.projects.unshift(proj);
+            saveProjects(); resetProjectForm(); showToast('تم حفظ الدرس!', 'success'); renderAll();
+        }
+        function editProjectInDev(id) {
+            const p = state.projects.find(x => x.id === id); if (!p) return;
+            const st = p.titleStyle || { fontFamily: "'Cairo', sans-serif", fontSize: 20, color: '#60a5fa' };
+            document.getElementById('edit-proj-id').value = p.id;
+            document.getElementById('proj-title').value = p.title;
+            document.getElementById('proj-desc').value = p.description;
+            document.getElementById('proj-code').value = p.code;
+            document.getElementById('proj-title-font').value = st.fontFamily;
+            document.getElementById('proj-title-size').value = st.fontSize;
+            document.getElementById('proj-title-color').value = st.color;
+            document.getElementById('cancel-edit-proj-btn').classList.remove('hidden');
+            updateTitleLivePreview();
+        }
+        function resetProjectForm() {
+            document.getElementById('add-project-form').reset();
+            document.getElementById('edit-proj-id').value = '';
+            document.getElementById('cancel-edit-proj-btn').classList.add('hidden');
+            updateTitleLivePreview();
+        }
+        function deleteProject(id) { state.projects = state.projects.filter(p => p.id !== id); saveProjects(); renderAll(); }
+        function toggleBanSubscriber(code) {
+            const rec = state.codes.find(c => c.code === code); if (!rec) return;
+            rec.isBanned = !rec.isBanned;
+            if (rec.isBanned) rec.expiresAt = Date.now();
+            saveCodes(); renderAll();
+        }
+        function deleteCodeRecord(code) { state.codes = state.codes.filter(c => c.code !== code); saveCodes(); renderAll(); }
+
+        function selectPlanRadio(v) { const r = document.querySelector(`input[name="sub-plan-choice"][value="${v}"]`); if (r) { r.checked = true; syncPlanSelectionUI(); } }
+        function syncPlanSelectionUI() {
+            const v = document.querySelector('input[name="sub-plan-choice"]:checked')?.value || 'monthly';
+            document.getElementById('plan-card-monthly').classList.toggle('border-2', v === 'monthly');
+            document.getElementById('plan-card-yearly').classList.toggle('border-2', v === 'yearly');
+        }
+        function handleSubscriberActivation(e) {
+            e.preventDefault();
+            const plan = document.querySelector('input[name="sub-plan-choice"]:checked')?.value || 'monthly';
+            const fullName = document.getElementById('sub-fullname').value.trim();
+            const codeInput = document.getElementById('sub-code').value.trim();
+            const rec = state.codes.find(c => c.code === codeInput);
+            if (!rec) return showToast('كود التفعيل غير صحيح!', 'error');
+            if (rec.isBanned) return showToast('هذا الكود محظور!', 'error');
+            if (rec.plan !== plan) return showToast('نوع الباقة لا يطابق الكود!', 'warning');
+            if (rec.isUsed && rec.assignedTo !== fullName) return showToast('هذا الكود مرتبط بمشترك آخر!', 'error');
+            if (!rec.isUsed) {
+                rec.isUsed = true; rec.assignedTo = fullName; rec.activatedAt = Date.now();
+                rec.expiresAt = Date.now() + rec.durationDays * 86400000;
+                rec.paidIqdAtActivation = rec.usdPrice * state.exchangeRate;
+                saveCodes();
+            }
+            state.currentSession = { code: rec.code, fullName };
+            localStorage.setItem(STORAGE_KEYS.CURRENT_SESSION, JSON.stringify(state.currentSession));
+            showToast('تم تفعيل اشتراكك بنجاح!', 'success'); switchTab('showcase');
+        }
+        function logoutSubscriber() { state.currentSession = null; localStorage.removeItem(STORAGE_KEYS.CURRENT_SESSION); renderAll(); }
+
+        function openProjectWorkspace(id) {
+            if (!hasValidAccess()) { showToast('يرجى تفعيل اشتراكك أولاً.', 'warning'); switchTab('activate'); return; }
+            const p = state.projects.find(x => x.id === id); if (!p) return;
+            state.activeProjectId = id;
+            document.getElementById('live-workspace').classList.remove('hidden');
+            document.getElementById('workspace-title').textContent = p.title;
+            document.getElementById('workspace-desc').textContent = p.description;
+            document.getElementById('live-iframe').srcdoc = p.code;
+            document.getElementById('workspace-code-display').textContent = p.code;
+            setWorkspaceMode('preview');
+        }
+        function setWorkspaceMode(mode) {
+            document.getElementById('workspace-preview-container').classList.toggle('hidden', mode !== 'preview');
+            document.getElementById('workspace-code-container').classList.toggle('hidden', mode !== 'code');
+        }
+        function closeWorkspace() { document.getElementById('live-workspace').classList.add('hidden'); }
+        function copyWorkspaceCode() { copyText(document.getElementById('workspace-code-display').textContent, 'تم نسخ الكود!'); }
+
+        function renderAll() {
+            const access = hasValidAccess();
+            const badge = document.getElementById('session-badge');
+            if (state.isDevMode) badge.innerHTML = `<span class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold">وضع المطور نشط</span>`;
+            else if (access && state.currentSession) {
+                const rec = state.codes.find(c => c.code === state.currentSession.code);
+                badge.innerHTML = `<span class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold">${state.currentSession.fullName} (${getRemainingDays(rec.expiresAt)} يوم)</span>`;
+            } else badge.innerHTML = `<button onclick="switchTab('activate')" class="px-3 py-1.5 rounded-xl bg-gray-800 text-gray-300 text-xs font-semibold">غير مشترك</button>`;
+
+            const mIqd = (3 * state.exchangeRate).toLocaleString(), yIqd = (20 * state.exchangeRate).toLocaleString();
+            document.getElementById('display-exchange-rate').textContent = state.exchangeRate.toLocaleString();
+            document.getElementById('monthly-iqd-price').textContent = mIqd; document.getElementById('yearly-iqd-price').textContent = yIqd;
+            document.getElementById('radio-monthly-iqd').textContent = mIqd; document.getElementById('radio-yearly-iqd').textContent = yIqd;
+            document.getElementById('public-payment-method').textContent = state.paymentInfo.method;
+            document.getElementById('public-card-number').textContent = state.paymentInfo.cardNumber;
+            document.getElementById('public-card-holder').textContent = state.paymentInfo.cardHolder;
+            document.getElementById('public-payment-note').textContent = state.paymentInfo.note;
+
+            document.getElementById('showcase-access-banner').classList.toggle('hidden', access);
+            document.getElementById('projects-count').textContent = state.projects.length;
+            document.getElementById('projects-grid').innerHTML = state.projects.map(p => {
+                const st = p.titleStyle || { fontFamily: "'Cairo', sans-serif", fontSize: 18, color: '#fff' };
+                return `<div class="glass-panel rounded-2xl p-5 border border-gray-800 flex flex-col justify-between"><div><h3 style="font-family:${st.fontFamily};font-size:${st.fontSize}px;color:${st.color}" class="font-bold mb-2">${p.title}</h3><p class="text-sm text-gray-400 mb-4">${p.description}</p></div><button onclick="openProjectWorkspace('${p.id}')" class="w-full py-2.5 rounded-xl font-bold text-sm ${access ? 'bg-blue-600 text-white' : 'bg-gray-800 text-gray-300'}">${access ? 'تشغيل ومعاينة الدرس' : 'مقفل - فعّل اشتراكك'}</button></div>`;
+            }).join('');
+
+            document.getElementById('pdf-67-index-grid').innerHTML = PDF_67_INDEX.map(item => `
+                <div class="p-3 rounded-xl bg-gray-900 border border-gray-800">
+                    <span class="text-amber-400 font-bold block mb-0.5">${item.pages}</span>
+                    <span class="text-gray-300">${item.title}</span>
+                </div>
+            `).join('');
+
+            renderSubscriptionsTable();
+            if (state.isDevMode) renderDeveloperPanel();
+            lucide.createIcons();
+            if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise();
+        }
+
+        function renderSubscriptionsTable() {
+            const used = state.codes.filter(c => c.isUsed);
+            const q = (document.getElementById('public-sub-search')?.value || '').trim().toLowerCase();
+            let active = 0, expired = 0, banned = 0;
+            used.forEach(c => { if (c.isBanned) banned++; else if (Date.now() > c.expiresAt) expired++; else active++; });
+            document.getElementById('stat-total-subs').textContent = used.length;
+            document.getElementById('stat-active-subs').textContent = active;
+            document.getElementById('stat-expired-subs').textContent = expired;
+            document.getElementById('stat-banned-subs').textContent = banned;
+            const filtered = used.filter(c => (c.assignedTo || '').toLowerCase().includes(q));
+            document.getElementById('public-subscriptions-tbody').innerHTML = filtered.map(sub => {
+                const days = sub.isBanned ? 0 : getRemainingDays(sub.expiresAt);
+                const iqd = (sub.paidIqdAtActivation || sub.usdPrice * state.exchangeRate).toLocaleString();
+                const status = sub.isBanned ? '🔴 محظور' : (days <= 0 ? '🟡 منتهي' : '🟢 نشط');
+                return `<tr><td class="py-3 px-4 font-bold text-white">${sub.assignedTo}</td><td class="py-3 px-4 font-mono text-xs text-emerald-400" dir="ltr">${sub.code}</td><td class="py-3 px-4 text-xs">${sub.plan === 'yearly' ? 'سنوي' : 'شهري'}</td><td class="py-3 px-4 text-xs">$${sub.usdPrice} (${iqd} د.ع)</td><td class="py-3 px-4 text-xs text-gray-400">${new Date(sub.activatedAt).toLocaleDateString('ar-IQ')}</td><td class="py-3 px-4 font-bold text-emerald-400">${days} يوم</td><td class="py-3 px-4 text-xs font-bold">${status}</td></tr>`;
+            }).join('');
+        }
+
+        function renderDeveloperPanel() {
+            document.getElementById('dev-payment-method').value = state.paymentInfo.method;
+            document.getElementById('dev-card-number').value = state.paymentInfo.cardNumber;
+            document.getElementById('dev-card-holder').value = state.paymentInfo.cardHolder;
+            document.getElementById('dev-payment-note').value = state.paymentInfo.note;
+            document.getElementById('dev-exchange-input').value = state.exchangeRate;
+            document.getElementById('dev-preview-monthly').textContent = (3 * state.exchangeRate).toLocaleString();
+            document.getElementById('dev-preview-yearly').textContent = (20 * state.exchangeRate).toLocaleString();
+            const unused = state.codes.filter(c => !c.isUsed);
+            document.getElementById('unused-codes-count').textContent = unused.length;
+            document.getElementById('unused-codes-list').innerHTML = unused.map(c => `<div class="flex items-center justify-between bg-gray-900 border border-gray-800 px-3 py-2 rounded-lg text-xs"><code class="font-mono text-emerald-400" dir="ltr">${c.code}</code><div class="flex gap-1.5"><button onclick="copyText('${c.code}','تم النسخ!')" class="px-2 py-1 rounded bg-gray-800 text-gray-200">نسخ</button><button onclick="deleteCodeRecord('${c.code}')" class="px-2 py-1 rounded bg-red-500/20 text-red-400">حذف</button></div></div>`).join('');
+            document.getElementById('dev-projects-list').innerHTML = state.projects.map(p => `<div class="flex items-center justify-between bg-gray-900 border border-gray-800 p-3 rounded-xl"><span class="text-sm font-bold truncate">${p.title}</span><div class="flex gap-1.5"><button onclick="editProjectInDev('${p.id}')" class="px-2.5 py-1 rounded bg-blue-500/20 text-blue-300 text-xs font-bold">تعديل</button><button onclick="deleteProject('${p.id}')" class="px-2.5 py-1 rounded bg-red-500/20 text-red-400 text-xs font-bold">حذف</button></div></div>`).join('');
+            const used = state.codes.filter(c => c.isUsed);
+            document.getElementById('dev-subscribers-tbody').innerHTML = used.map(sub => `<tr class="hover:bg-gray-800/40"><td class="py-3 px-4 font-bold text-white">${sub.assignedTo}</td><td class="py-3 px-4 font-mono text-xs text-emerald-400" dir="ltr">${sub.code}</td><td class="py-3 px-4 text-xs">${sub.plan}</td><td class="py-3 px-4 font-bold">${getRemainingDays(sub.expiresAt)} يوم</td><td class="py-3 px-4 text-xs">${sub.isBanned ? 'محظور' : 'نشط'}</td><td class="py-3 px-4 text-center"><button onclick="toggleBanSubscriber('${sub.code}')" class="px-3 py-1.5 rounded-lg text-xs font-bold ${sub.isBanned ? 'bg-emerald-600/20 text-emerald-400' : 'bg-red-600 text-white'}">${sub.isBanned ? 'رفع الحظر' : 'حظر فوراً'}</button></td></tr>`).join('');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            renderAll();
+            animateUnitLoop();
+        });
+    </script>
+</body>
+</html>
