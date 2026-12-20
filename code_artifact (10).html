@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة الأكواد التعليمية | معاينة حية وإدارة الاشتراكات</title>
+    
+    <!-- استيراد خطوط عربية متنوعة من Google Fonts لتخصيص عناوين الدروس والمواد -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&family=Changa:wght@500;600;700;800&family=Fira+Code:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- استيراد مكتبة Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- استيراد أيقونات Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
+                    },
+                    colors: {
+                        darkBg: '#090d16',
+                        cardBg: '#111827',
+                        borderDark: '#1f2937',
+                        accentPrimary: '#3b82f6',
+                        accentSecondary: '#10b981',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #090d16;
+            color: #f3f4f6;
+            font-family: 'Cairo', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* شريط تمرير مخصص */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090d16;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1f2937;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #374151;
+        }
+
+        /* تأثيرات زجاجية وإضاءة تقنية */
+        .glass-panel {
+            background: rgba(17, 24, 39, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(55, 65, 81, 0.5);
+        }
+
+        .code-editor {
+            font-family: 'Fira Code', monospace;
+            direction: ltr;
+            text-align: left;
+        }
+
+        /* أنيميشن الإشعارات */
+        @keyframes slideInRight {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .toast-enter {
+            animation: slideInRight 0.3s ease-out forwards;
+        }
+
+        /* تصميم بطاقة الدفع الإلكتروني (Qi Card / MasterCard) */
+        .payment-card-gradient {
+            background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 45%, #064e3b 100%);
+            box-shadow: 0 20px 35px -10px rgba(16, 185, 129, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-blue-500 selection:text-white">
+
+    <!-- ===================================================================== -->
+    <!-- السكربت الرئيسي: الرمز السري للمطور في السطر الأول لسهولة التعديل -->
+    <!-- ===================================================================== -->
+    <script>
+        const DEVELOPER_PASSCODE = "20022003078090"; // <--- ضع رمز الدخول الخاص بك لوضع المطور هنا
+    </script>
+
+    <!-- حاوية الإشعارات المنبثقة (Toasts) -->
+    <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- الشريط العلوي (Navbar) -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-gray-800 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between py-3 gap-3">
+                <!-- الشعار -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('showcase')">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-emerald-500 flex items-center justify-center shadow-lg shadow-blue-500/20">
+                        <i data-lucide="code-2" class="text-white w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-extrabold bg-gradient-to-l from-blue-400 to-emerald-400 bg-clip-text text-transparent">
+                            منصة الأكواد التعليمية
+                        </h1>
+                        <p class="text-xs text-gray-400 hidden sm:block">بيئة تفاعلية لتعلم البرمجة ومعاينة المشاريع</p>
+                    </div>
+                </div>
+
+                <!-- أزرار التنقل بين الأقسام -->
+                <nav class="flex flex-wrap items-center gap-1.5 sm:gap-2 order-3 lg:order-2 w-full lg:w-auto justify-center border-t lg:border-t-0 border-gray-800 pt-2 lg:pt-0">
+                    <button onclick="switchTab('showcase')" id="nav-showcase" class="nav-btn active flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold transition-all bg-blue-600/20 text-blue-400 border border-blue-500/30">
+                        <i data-lucide="monitor-play" class="w-4 h-4"></i>
+                        <span>واجهة العرض</span>
+                    </button>
+                    <button onclick="switchTab('activate')" id="nav-activate" class="nav-btn flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold transition-all text-gray-300 hover:bg-gray-800">
+                        <i data-lucide="key-round" class="w-4 h-4"></i>
+                        <span>تسجيل وتفعيل</span>
+                    </button>
+                    <button onclick="switchTab('subscriptions')" id="nav-subscriptions" class="nav-btn flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold transition-all text-gray-300 hover:bg-gray-800">
+                        <i data-lucide="users" class="w-4 h-4"></i>
+                        <span>معلومات الاشتراكات</span>
+                    </button>
+                    <button onclick="handleDevNavClick()" id="nav-developer" class="nav-btn flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold transition-all text-amber-400 hover:bg-amber-500/10 border border-amber-500/20">
+                        <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                        <span>وضع المطور</span>
+                    </button>
+                </nav>
+
+                <!-- حالة الجلسة الحالية للمستخدم -->
+                <div id="session-badge" class="flex items-center gap-2 order-2 lg:order-3">
+                    <!-- يتم تعبئته ديناميكياً عبر JS -->
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ===================================================================== -->
+        <!-- القسم الأول: واجهة العرض والمعاينة الحية (Showcase & Live Preview) -->
+        <!-- ===================================================================== -->
+        <section id="section-showcase" class="tab-section space-y-6">
+            <!-- شريط الحالة والتنبيه للمستخدمين غير المشتركين -->
+            <div id="showcase-access-banner" class="hidden rounded-2xl p-4 sm:p-5 bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-red-500/10 border border-amber-500/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3 text-center sm:text-right">
+                    <div class="p-3 rounded-xl bg-amber-500/20 text-amber-400 shrink-0">
+                        <i data-lucide="lock" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-amber-300 text-base sm:text-lg">المعاينة الحية والأكواد مقفلة حالياً</h3>
+                        <p class="text-sm text-gray-300">يرجى تسجيل اسمك الثلاثي وكود التفعيل النشط للوصول الكامل إلى تشغيل المواقع وتعلم أكوادها.</p>
+                    </div>
+                </div>
+                <button onclick="switchTab('activate')" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-gray-950 font-bold text-sm transition-all shadow-lg shadow-amber-500/20 shrink-0">
+                    سجل وفعّل اشتراكك الآن
+                </button>
+            </div>
+
+            <!-- عنوان القسم -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                        <i data-lucide="layers" class="text-blue-400 w-6 h-6"></i>
+                        مكتبة المشاريع والأكواد التفاعلية
+                    </h2>
+                    <p class="text-sm text-gray-400 mt-1">اختر أي مشروع لتشغيله مباشرة داخل المتصفح واستكشاف الكود المصدري الخاص به</p>
+                </div>
+                <div class="text-xs bg-gray-800/80 border border-gray-700 px-3 py-2 rounded-xl text-gray-300">
+                    عدد المشاريع المتاحة: <span id="projects-count" class="font-bold text-blue-400">0</span>
+                </div>
+            </div>
+
+            <!-- شبكة عرض المشاريع -->
+            <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- يتم توليد البطاقات ديناميكياً -->
+            </div>
+
+            <!-- منطقة المعاينة الحية ومحرر الكود (تظهر عند اختيار مشروع) -->
+            <div id="live-workspace" class="hidden mt-8 rounded-2xl glass-panel border border-blue-500/30 overflow-hidden shadow-2xl">
+                <!-- شريط أدوات المعاينة -->
+                <div class="bg-gray-900/90 border-b border-gray-800 p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <span class="flex gap-1.5">
+                            <span class="w-3 h-3 rounded-full bg-red-500"></span>
+                            <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                            <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                        </span>
+                        <h3 id="workspace-title" class="font-bold text-white transition-all">عنوان المشروع</h3>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button onclick="setWorkspaceMode('preview')" id="btn-mode-preview" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-blue-600 text-white flex items-center gap-1.5 transition-all">
+                            <i data-lucide="play" class="w-4 h-4"></i>
+                            <span>المعاينة الحية</span>
+                        </button>
+                        <button onclick="setWorkspaceMode('code')" id="btn-mode-code" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-gray-800 text-gray-300 hover:bg-gray-700 flex items-center gap-1.5 transition-all">
+                            <i data-lucide="code" class="w-4 h-4"></i>
+                            <span>الكود المصدري</span>
+                        </button>
+                        <button onclick="closeWorkspace()" class="p-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-all" title="إغلاق المعاينة">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- وصف تعليمي للمشروع -->
+                <div id="workspace-desc" class="bg-blue-950/20 border-b border-gray-800 px-4 py-2.5 text-sm text-blue-200"></div>
+
+                <!-- حاوية الإطار الحي (Iframe) -->
+                <div id="workspace-preview-container" class="w-full h-[500px] bg-white relative">
+                    <iframe id="live-iframe" class="w-full h-full border-0" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+                </div>
+
+                <!-- حاوية عرض ونسخ الكود المصدري -->
+                <div id="workspace-code-container" class="hidden bg-[#0d1117] p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs text-gray-400 font-mono">index.html (HTML / CSS / JS)</span>
+                        <button onclick="copyWorkspaceCode()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition-all">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span>نسخ الكود للتعلم</span>
+                        </button>
+                    </div>
+                    <pre id="workspace-code-display" class="code-editor text-xs sm:text-sm text-emerald-300 bg-gray-950 p-4 rounded-xl border border-gray-800 overflow-x-auto max-h-[450px] leading-relaxed"></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- القسم الثاني: تسجيل المشتركين وتفعيل الاشتراك (Subscriber Activation) -->
+        <!-- ===================================================================== -->
+        <section id="section-activate" class="tab-section hidden space-y-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                
+                <!-- نموذج التفعيل (العمود الأيمن) -->
+                <div class="lg:col-span-6 glass-panel rounded-2xl p-6 sm:p-8 border border-gray-800 shadow-xl">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="p-3 rounded-xl bg-blue-500/20 text-blue-400">
+                            <i data-lucide="user-check" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-bold text-white">تفعيل اشتراك جديد أو الدخول</h2>
+                            <p class="text-xs sm:text-sm text-gray-400">أدخل اسمك الثلاثي وكود التفعيل الخاص بك لفتح جميع الأكواد</p>
+                        </div>
+                    </div>
+
+                    <form id="activation-form" onsubmit="handleSubscriberActivation(event)" class="space-y-5">
+                        <!-- اختيار نوع الاشتراك -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-300 mb-2">1. اختر نوع الباقة المطلوبة <span class="text-red-400">*</span></label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <label class="cursor-pointer relative">
+                                    <input type="radio" name="sub-plan-choice" value="monthly" checked onchange="syncPlanSelectionUI()" class="peer sr-only">
+                                    <div class="p-3.5 rounded-xl bg-gray-900/90 border-2 border-gray-700 peer-checked:border-blue-500 peer-checked:bg-blue-500/10 transition-all">
+                                        <div class="flex items-center justify-between mb-1">
+                                            <span class="text-sm font-bold text-white">اشتراك شهري</span>
+                                            <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-blue-500/20 text-blue-400">$3</span>
+                                        </div>
+                                        <div class="text-xs text-emerald-400 font-semibold"><span id="radio-monthly-iqd">4,500</span> د.ع (30 يوم)</div>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer relative">
+                                    <input type="radio" name="sub-plan-choice" value="yearly" onchange="syncPlanSelectionUI()" class="peer sr-only">
+                                    <div class="p-3.5 rounded-xl bg-gray-900/90 border-2 border-gray-700 peer-checked:border-emerald-500 peer-checked:bg-emerald-500/10 transition-all">
+                                        <div class="flex items-center justify-between mb-1">
+                                            <span class="text-sm font-bold text-white">اشتراك سنوي VIP</span>
+                                            <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400">$20</span>
+                                        </div>
+                                        <div class="text-xs text-emerald-400 font-semibold"><span id="radio-yearly-iqd">30,000</span> د.ع (365 يوم)</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-300 mb-2">2. الاسم الثلاثي للمشترك <span class="text-red-400">*</span></label>
+                            <div class="relative">
+                                <input type="text" id="sub-fullname" required placeholder="مثال: علي حسن محمد" class="w-full bg-gray-900/90 border border-gray-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-4 py-3 text-white placeholder-gray-500 outline-none transition-all">
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1.5">يرجى كتابة الاسم الثلاثي الكامل؛ سيتم ربط كود التفعيل بهذا الاسم لمنع مشاركة الحساب.</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-300 mb-2">3. كود التفعيل السري <span class="text-red-400">*</span></label>
+                            <div class="relative">
+                                <input type="text" id="sub-code" required placeholder="مثال: VIP-30D-8F9A2C7E4B1D90E3" class="w-full bg-gray-900/90 border border-gray-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-4 py-3 text-emerald-400 font-mono text-left placeholder-gray-500 outline-none transition-all" dir="ltr">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-l from-blue-600 to-emerald-600 hover:from-blue-500 hover:to-emerald-500 text-white font-bold text-base shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2 transition-all transform active:scale-[0.99]">
+                            <i data-lucide="unlock" class="w-5 h-5"></i>
+                            <span>تفعيل الاشتراك والدخول للمنصة</span>
+                        </button>
+                    </form>
+
+                    <!-- بطاقة حالة الاشتراك الحالي للمستخدم إذا كان مسجلاً -->
+                    <div id="active-user-card" class="hidden mt-6 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400">جلسة اشتراك نشطة</span>
+                            <button onclick="logoutSubscriber()" class="text-xs text-red-400 hover:underline font-semibold">تسجيل الخروج</button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
+                            <p class="text-gray-300">المشترك: <strong id="current-sub-name" class="text-white"></strong></p>
+                            <p class="text-gray-300">نوع الباقة: <strong id="current-sub-plan" class="text-blue-400"></strong></p>
+                            <p class="text-gray-300 font-mono">الرمز: <strong id="current-sub-code" class="text-emerald-300" dir="ltr"></strong></p>
+                            <p class="text-gray-300">المبلغ المدفوع: <strong id="current-sub-paid" class="text-amber-400"></strong></p>
+                        </div>
+                        <p class="text-xs text-gray-400 border-t border-emerald-500/20 pt-2">المتبقي على انتهاء اشتراكك: <strong id="current-sub-days" class="text-emerald-400 text-sm"></strong> يوم</p>
+                    </div>
+                </div>
+
+                <!-- بطاقات أسعار الاشتراكات + بطاقة الدفع الإلكتروني كي كارد (العمود الأيسر) -->
+                <div class="lg:col-span-6 space-y-5">
+                    <!-- بطاقة الدفع الإلكتروني التفاعلية (Qi Card / ZainCash) -->
+                    <div class="payment-card-gradient rounded-2xl p-6 border border-emerald-500/30 relative overflow-hidden">
+                        <div class="absolute -left-10 -top-10 w-36 h-36 rounded-full bg-emerald-500/10 blur-2xl pointer-events-none"></div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-1 rounded-lg bg-amber-400/20 border border-amber-400/30 text-amber-300 text-xs font-extrabold tracking-wide">
+                                    بوابة الدفع الإلكتروني
+                                </span>
+                                <span id="public-payment-method" class="text-xs font-bold text-emerald-300 bg-emerald-500/15 px-2.5 py-1 rounded-lg">
+                                    كي كارد (Qi Card)
+                                </span>
+                            </div>
+                            <i data-lucide="credit-card" class="w-6 h-6 text-amber-400"></i>
+                        </div>
+
+                        <div class="my-4">
+                            <span class="text-[11px] text-gray-400 block mb-1">رقم البطاقة / المحفظة للتحويل:</span>
+                            <div class="flex items-center justify-between gap-3 bg-black/40 border border-white/10 rounded-xl px-4 py-3">
+                                <code id="public-card-number" class="text-lg sm:text-xl font-mono font-extrabold text-white tracking-widest select-all" dir="ltr">7182 9401 5523 8810</code>
+                                <button type="button" onclick="copyPaymentCardNumber()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-xs flex items-center gap-1.5 shrink-0 transition-all shadow-md">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                    <span>نسخ الرقم</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-300 pt-1">
+                            <div>
+                                <span class="text-gray-400">باسم المستلم: </span>
+                                <strong id="public-card-holder" class="text-white">إدارة منصة الأكواد التعليمية</strong>
+                            </div>
+                            <span id="public-payment-note" class="text-amber-300/90 font-semibold">أرسل صورة الوصل لاستلام كود التفعيل</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                            <i data-lucide="tag" class="text-emerald-400 w-5 h-5"></i>
+                            باقات الاشتراك المتوفرة
+                        </h3>
+                        <span class="text-xs bg-gray-800 border border-gray-700 px-3 py-1 rounded-lg text-gray-300">
+                            سعر الصرف المعتمد: <strong id="display-exchange-rate" class="text-amber-400">1,500</strong> د.ع / $
+                        </span>
+                    </div>
+
+                    <!-- الباقة الشهرية -->
+                    <div id="plan-card-monthly" onclick="selectPlanRadio('monthly')" class="cursor-pointer glass-panel rounded-2xl p-5 border-2 border-blue-500/50 transition-all relative overflow-hidden">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-blue-500/20 text-blue-400 mb-2">الباقة الشهرية (30 يوماً)</span>
+                                <h4 class="text-lg font-bold text-white">اشتراك شهري شامل</h4>
+                                <p class="text-xs text-gray-400 mt-1">وصول كامل لجميع المشاريع البرمجية والمعاينة الحية لمدة شهر كامل.</p>
+                            </div>
+                            <div class="text-right sm:text-left shrink-0 bg-gray-900/90 p-3.5 rounded-xl border border-gray-800">
+                                <div class="text-2xl font-extrabold text-white">$3 <span class="text-xs font-normal text-gray-400">/ شهرياً</span></div>
+                                <div class="text-xs font-bold text-emerald-400 mt-1">
+                                    <span id="monthly-iqd-price">4,500</span> دينار عراقي
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- الباقة السنوية -->
+                    <div id="plan-card-yearly" onclick="selectPlanRadio('yearly')" class="cursor-pointer glass-panel rounded-2xl p-5 border border-gray-800 hover:border-emerald-500/40 bg-gradient-to-br from-gray-900 to-emerald-950/20 transition-all relative overflow-hidden">
+                        <div class="absolute top-3 left-3 bg-emerald-500 text-gray-950 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">
+                            الأكثر توفيراً (وفر 45%)
+                        </div>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-2 sm:mt-0">
+                            <div>
+                                <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 mb-2">الباقة السنوية (365 يوماً)</span>
+                                <h4 class="text-lg font-bold text-white">اشتراك سنوي VIP</h4>
+                                <p class="text-xs text-gray-400 mt-1">تصفح وتعلم جميع الأكواد والمشاريع طوال العام مع التحديثات المستمرة.</p>
+                            </div>
+                            <div class="text-right sm:text-left shrink-0 bg-gray-900/90 p-3.5 rounded-xl border border-emerald-500/30">
+                                <div class="text-2xl font-extrabold text-white">$20 <span class="text-xs font-normal text-gray-400">/ سنوياً</span></div>
+                                <div class="text-xs font-bold text-emerald-400 mt-1">
+                                    <span id="yearly-iqd-price">30,000</span> دينار عراقي
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- القسم الثالث: معلومات الاشتراكات (Subscriptions Public Dashboard) -->
+        <!-- ===================================================================== -->
+        <section id="section-subscriptions" class="tab-section hidden space-y-6">
+            <!-- إحصائيات سريعة -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="glass-panel p-5 rounded-2xl border border-gray-800">
+                    <div class="text-xs text-gray-400 mb-1">إجمالي المشتركين المسجلين</div>
+                    <div id="stat-total-subs" class="text-2xl font-extrabold text-white">0</div>
+                </div>
+                <div class="glass-panel p-5 rounded-2xl border border-gray-800">
+                    <div class="text-xs text-gray-400 mb-1">الاشتراكات النشطة حالياً</div>
+                    <div id="stat-active-subs" class="text-2xl font-extrabold text-emerald-400">0</div>
+                </div>
+                <div class="glass-panel p-5 rounded-2xl border border-gray-800">
+                    <div class="text-xs text-gray-400 mb-1">الاشتراكات المنتهية</div>
+                    <div id="stat-expired-subs" class="text-2xl font-extrabold text-amber-400">0</div>
+                </div>
+                <div class="glass-panel p-5 rounded-2xl border border-gray-800">
+                    <div class="text-xs text-gray-400 mb-1">الحسابات المحظورة</div>
+                    <div id="stat-banned-subs" class="text-2xl font-extrabold text-red-400">0</div>
+                </div>
+            </div>
+
+            <!-- جدول معلومات الاشتراكات -->
+            <div class="glass-panel rounded-2xl border border-gray-800 overflow-hidden shadow-xl">
+                <div class="p-5 border-b border-gray-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                            <i data-lucide="clipboard-list" class="text-blue-400 w-6 h-6"></i>
+                            سجل المشتركين وحالة الاشتراكات
+                        </h2>
+                        <p class="text-xs text-gray-400 mt-1">متابعة حية للأيام المتبقية، نوع الباقة، والقيمة المدفوعة بالدولار والدينار العراقي</p>
+                    </div>
+                    <input type="text" id="public-sub-search" onkeyup="renderSubscriptionsTable()" placeholder="بحث بالاسم الثلاثي..." class="bg-gray-900 border border-gray-700 rounded-xl px-4 py-2 text-sm text-white placeholder-gray-500 outline-none focus:border-blue-500">
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right border-collapse">
+                        <thead>
+                            <tr class="bg-gray-900/90 text-gray-400 text-xs uppercase border-b border-gray-800">
+                                <th class="py-3.5 px-4 font-bold">الاسم الثلاثي للمشترك</th>
+                                <th class="py-3.5 px-4 font-bold">كود التفعيل</th>
+                                <th class="py-3.5 px-4 font-bold">نوع الباقة</th>
+                                <th class="py-3.5 px-4 font-bold">القيمة (دولار / عراقي)</th>
+                                <th class="py-3.5 px-4 font-bold">تاريخ التفعيل</th>
+                                <th class="py-3.5 px-4 font-bold">الأيام المتبقية</th>
+                                <th class="py-3.5 px-4 font-bold">الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="public-subscriptions-tbody" class="divide-y divide-gray-800/70 text-sm">
+                            <!-- يتم تعبئته ديناميكياً -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- القسم الرابع: لوحة تحكم المطور (Developer Mode Dashboard) -->
+        <!-- ===================================================================== -->
+        <section id="section-developer" class="tab-section hidden space-y-8">
+            <!-- شريط علوي خاص بالمطور -->
+            <div class="rounded-2xl p-5 bg-gradient-to-l from-amber-500/15 via-gray-900 to-blue-500/15 border border-amber-500/30 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="p-3 rounded-xl bg-amber-500/20 text-amber-400">
+                        <i data-lucide="terminal" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-extrabold text-white">لوحة تحكم المطور (Developer Mode)</h2>
+                        <p class="text-xs text-amber-300/80">لديك صلاحيات كاملة لإدارة الأكواد، توليد الرموز العشوائية، حظر المستخدمين، وتعديل سعر الصرف وبطاقة الدفع.</p>
+                    </div>
+                </div>
+                <button onclick="exitDeveloperMode()" class="px-4 py-2 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-400 border border-red-500/30 text-sm font-bold flex items-center gap-2 transition-all">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    <span>قفل وضع المطور</span>
+                </button>
+            </div>
+
+            <!-- الصف الأول: مولد رموز التفعيل + إعدادات الدفع وسعر الصرف -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- 1. مولد رموز التفعيل الطويلة والعشوائية -->
+                <div class="lg:col-span-6 glass-panel rounded-2xl p-6 border border-gray-800 space-y-5">
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i data-lucide="sparkles" class="text-emerald-400 w-5 h-5"></i>
+                        مولد رموز التفعيل الطويلة والعشوائية (مقاومة للتخمين والتنقل)
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-400 mb-1.5">اختر نوع الباقة</label>
+                            <select id="dev-plan-select" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-emerald-500">
+                                <option value="monthly">باقة شهرية (30 يوم) - $3</option>
+                                <option value="yearly">باقة سنوية (365 يوم) - $20</option>
+                            </select>
+                        </div>
+                        <div class="flex items-end">
+                            <button onclick="generateSecureActivationCode()" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-lg shadow-emerald-600/20">
+                                <i data-lucide="cpu" class="w-4 h-4"></i>
+                                <span>توليد كود عشوائي طويل</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- عرض الكود المولد حديثاً -->
+                    <div id="generated-code-box" class="hidden p-4 rounded-xl bg-gray-950 border border-emerald-500/40 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div class="overflow-x-auto w-full">
+                            <span class="text-xs text-gray-400 block mb-1">الكود الجديد الجاهز للإرسال إلى المشترك:</span>
+                            <code id="newly-generated-code" class="text-sm sm:text-base font-mono font-bold text-emerald-400 select-all"></code>
+                        </div>
+                        <button onclick="copyNewlyGeneratedCode()" class="px-4 py-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs font-bold flex items-center gap-1.5 shrink-0">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                            <span>نسخ الكود</span>
+                        </button>
+                    </div>
+
+                    <!-- قائمة الرموز المولدة غير المستخدمة بعد -->
+                    <div>
+                        <h4 class="text-xs font-bold text-gray-400 mb-2">الرموز المولدة بانتظار التفعيل من قبل المشتركين (<span id="unused-codes-count">0</span>):</h4>
+                        <div id="unused-codes-list" class="max-h-44 overflow-y-auto space-y-2 pr-1">
+                            <!-- يتم تعبئتها ديناميكياً -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. إدارة بطاقة كي كارد والدفع الإلكتروني + سعر الصرف -->
+                <div class="lg:col-span-6 glass-panel rounded-2xl p-6 border border-gray-800 space-y-5">
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i data-lucide="credit-card" class="text-amber-400 w-5 h-5"></i>
+                        إدارة بطاقة كي كارد والدفع الإلكتروني وسعر الصرف
+                    </h3>
+
+                    <!-- نموذج تحديث بطاقة الدفع الإلكتروني -->
+                    <form onsubmit="savePaymentSettings(event)" class="space-y-3 bg-gray-900/70 p-4 rounded-xl border border-gray-800">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-300 mb-1">طريقة الدفع الإلكتروني</label>
+                                <input type="text" id="dev-payment-method" required placeholder="مثال: كي كارد (Qi Card) / زين كاش" class="w-full bg-gray-950 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none focus:border-amber-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-300 mb-1">رقم بطاقة كي كارد / المحفظة</label>
+                                <input type="text" id="dev-card-number" required placeholder="مثال: 7182 9401 5523 8810" class="w-full bg-gray-950 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-amber-300 font-mono outline-none focus:border-amber-500" dir="ltr">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-300 mb-1">اسم حامل البطاقة / المستلم</label>
+                                <input type="text" id="dev-card-holder" required placeholder="اسم صاحب البطاقة" class="w-full bg-gray-950 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none focus:border-amber-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-300 mb-1">ملاحظة الدفع للمشتركين</label>
+                                <input type="text" id="dev-payment-note" placeholder="مثال: أرسل صورة الوصل على التليجرام" class="w-full bg-gray-950 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none focus:border-amber-500">
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-l from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-gray-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all">
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                            <span>حفظ وتحديث بيانات البطاقة فوراً في واجهة التسجيل</span>
+                        </button>
+                    </form>
+
+                    <!-- تحديث سعر الصرف -->
+                    <div class="pt-1">
+                        <label class="block text-xs font-semibold text-gray-300 mb-1.5">سعر صرف 1 دولار أمريكي بالدينار العراقي (د.ع)</label>
+                        <div class="flex gap-2">
+                            <input type="number" id="dev-exchange-input" min="100" step="10" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-2.5 text-white font-bold outline-none focus:border-amber-500">
+                            <button onclick="updateExchangeRate()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm shrink-0 transition-all">
+                                تحديث الصرف
+                            </button>
+                        </div>
+                        <div class="flex justify-between text-xs text-gray-400 mt-2 px-1">
+                            <span>الشهري ($3): <strong id="dev-preview-monthly" class="text-emerald-400">4,500</strong> د.ع</span>
+                            <span>السنوي ($20): <strong id="dev-preview-yearly" class="text-emerald-400">30,000</strong> د.ع</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الصف الثاني: إضافة وتخصيص دروس ومشاريع واجهة العرض -->
+            <div class="glass-panel rounded-2xl p-6 border border-gray-800 space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 id="project-form-heading" class="text-lg font-bold text-white flex items-center gap-2">
+                        <i data-lucide="palette" class="text-blue-400 w-5 h-5"></i>
+                        إضافة وتخصيص درس / مادة جديدة في واجهة العرض
+                    </h3>
+                    <button type="button" id="cancel-edit-proj-btn" onclick="resetProjectForm()" class="hidden px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs text-amber-400 font-bold">
+                        إلغاء التعديل والعودة للإضافة
+                    </button>
+                </div>
+
+                <form id="add-project-form" onsubmit="handleSaveProject(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <input type="hidden" id="edit-proj-id" value="">
+                    
+                    <div class="lg:col-span-6 space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-300 mb-1.5">عنوان الدرس أو المادة <span class="text-red-400">*</span></label>
+                            <input type="text" id="proj-title" oninput="updateTitleLivePreview()" required placeholder="مثال: الدرس الأول - أساسيات تصميم المواقع" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white outline-none focus:border-blue-500">
+                        </div>
+
+                        <!-- لوحة تخصيص الخط واللون والحجم لعنوان الدرس -->
+                        <div class="p-4 rounded-xl bg-gray-900/90 border border-blue-500/30 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-blue-400 flex items-center gap-1.5">
+                                    <i data-lucide="type" class="w-4 h-4"></i>
+                                    تخصيص مظهر عنوان الدرس / المادة
+                                </span>
+                                <span class="text-[11px] text-gray-400">معاينة حية مباشرة</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <!-- نوع الخط -->
+                                <div>
+                                    <label class="block text-[11px] text-gray-400 mb-1">نوع الخط العربي</label>
+                                    <select id="proj-title-font" onchange="updateTitleLivePreview()" class="w-full bg-gray-950 border border-gray-700 rounded-lg px-2.5 py-2 text-xs text-white outline-none focus:border-blue-500">
+                                        <option value="'Cairo', sans-serif">Cairo (عصري)</option>
+                                        <option value="'Tajawal', sans-serif">Tajawal (ناعم)</option>
+                                        <option value="'Changa', sans-serif">Changa (هندسي)</option>
+                                        <option value="'IBM Plex Sans Arabic', sans-serif">IBM Plex (تقني)</option>
+                                        <option value="'Amiri', serif">Amiri (كلاسيكي)</option>
+                                    </select>
+                                </div>
+
+                                <!-- حجم النص -->
+                                <div>
+                                    <label class="block text-[11px] text-gray-400 mb-1">حجم النص (<span id="proj-size-label">20</span>px)</label>
+                                    <input type="range" id="proj-title-size" min="15" max="32" value="20" oninput="updateTitleLivePreview()" class="w-full accent-blue-500 cursor-pointer mt-2">
+                                </div>
+
+                                <!-- لون العنوان -->
+                                <div>
+                                    <label class="block text-[11px] text-gray-400 mb-1">لون العنوان</label>
+                                    <div class="flex items-center gap-2">
+                                        <input type="color" id="proj-title-color" value="#60a5fa" oninput="updateTitleLivePreview()" class="w-9 h-8 rounded cursor-pointer bg-transparent border-0">
+                                        <div class="flex gap-1">
+                                            <button type="button" onclick="setQuickTitleColor('#ffffff')" class="w-5 h-5 rounded-full bg-white border border-gray-600" title="أبيض"></button>
+                                            <button type="button" onclick="setQuickTitleColor('#60a5fa')" class="w-5 h-5 rounded-full bg-blue-400" title="أزرق"></button>
+                                            <button type="button" onclick="setQuickTitleColor('#34d399')" class="w-5 h-5 rounded-full bg-emerald-400" title="زمردي"></button>
+                                            <button type="button" onclick="setQuickTitleColor('#fbbf24')" class="w-5 h-5 rounded-full bg-amber-400" title="ذهبي"></button>
+                                            <button type="button" onclick="setQuickTitleColor('#f472b6')" class="w-5 h-5 rounded-full bg-pink-400" title="وردي"></button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- صندوق المعاينة الحية للعنوان -->
+                            <div class="p-3 rounded-lg bg-gray-950 border border-gray-800 text-center overflow-hidden">
+                                <div id="proj-title-live-preview" style="font-family: 'Cairo', sans-serif; font-size: 20px; color: #60a5fa;" class="font-bold truncate">
+                                    معاينة عنوان الدرس بالتنسيق المختار
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-300 mb-1.5">وصف تعليمي للمادة / الدرس <span class="text-red-400">*</span></label>
+                            <textarea id="proj-desc" rows="3" required placeholder="اشرح باختصار ماذا يفعل هذا الكود وماذا سيتعلم الطالب منه..." class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white outline-none focus:border-blue-500"></textarea>
+                        </div>
+
+                        <button type="submit" id="proj-submit-btn" class="w-full py-3 px-5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-lg shadow-blue-600/20">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>نشر الدرس في واجهة العرض</span>
+                        </button>
+                    </div>
+
+                    <div class="lg:col-span-6 flex flex-col">
+                        <label class="block text-xs font-semibold text-gray-300 mb-1.5">الكود الكامل للدرس (HTML + CSS + JavaScript) <span class="text-red-400">*</span></label>
+                        <textarea id="proj-code" required placeholder="<!DOCTYPE html><html>... ضع كود الموقع الكامل هنا ...</html>" class="code-editor flex-grow min-h-[280px] w-full bg-gray-950 border border-gray-700 rounded-xl p-4 text-xs text-emerald-300 outline-none focus:border-blue-500"></textarea>
+                    </div>
+                </form>
+
+                <!-- قائمة الدروس والمشاريع الحالية مع خيار التعديل والحذف -->
+                <div class="border-t border-gray-800 pt-5">
+                    <h4 class="text-sm font-bold text-gray-300 mb-3">إدارة الدروس والمواد المنشورة حالياً (تعديل التنسيق أو الحذف):</h4>
+                    <div id="dev-projects-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <!-- يتم تعبئتها ديناميكياً -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- الصف الثالث: إدارة المشتركين والحظر الفوري -->
+            <div class="glass-panel rounded-2xl border border-gray-800 overflow-hidden">
+                <div class="p-5 border-b border-gray-800 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i data-lucide="user-x" class="text-red-400 w-5 h-5"></i>
+                            إدارة المشتركين والحظر الفوري (إنهاء الاشتراك)
+                        </h3>
+                        <p class="text-xs text-gray-400 mt-1">يمكنك رؤية الكود الكامل لكل مشترك، وحظر أي مستخدم مخالف لإنهاء اشتراكه وطرده فوراً.</p>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right border-collapse">
+                        <thead>
+                            <tr class="bg-gray-900 text-gray-400 text-xs uppercase border-b border-gray-800">
+                                <th class="py-3.5 px-4">الاسم الثلاثي</th>
+                                <th class="py-3.5 px-4">كود التفعيل الكامل</th>
+                                <th class="py-3.5 px-4">الباقة</th>
+                                <th class="py-3.5 px-4">المتبقي</th>
+                                <th class="py-3.5 px-4">الحالة</th>
+                                <th class="py-3.5 px-4 text-center">إجراءات المطور</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dev-subscribers-tbody" class="divide-y divide-gray-800 text-sm">
+                            <!-- يتم تعبئته ديناميكياً -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- نافذة منبثقة (Modal) لطلب رمز الدخول إلى وضع المطور -->
+    <div id="dev-auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="glass-panel rounded-2xl max-w-md w-full p-6 border border-amber-500/40 shadow-2xl transform transition-all">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5 text-amber-400">
+                    <i data-lucide="shield-alert" class="w-6 h-6"></i>
+                    <h3 class="text-lg font-bold text-white">التحقق من هوية المطور</h3>
+                </div>
+                <button onclick="closeDevModal()" class="text-gray-400 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-sm text-gray-300 mb-4">يرجى إدخال الرمز السري للمطور المحدد في رأس الكود للوصول إلى لوحة التحكم.</p>
+            <form onsubmit="verifyDeveloperPasscode(event)" class="space-y-4">
+                <input type="password" id="dev-passcode-input" required placeholder="أدخل رمز المطور السري..." class="w-full bg-gray-950 border border-gray-700 focus:border-amber-500 rounded-xl px-4 py-3 text-white text-center font-mono outline-none" dir="ltr">
+                <div class="flex gap-2">
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-gray-950 font-bold text-sm transition-all">
+                        دخول لوحة المطور
+                    </button>
+                    <button type="button" onclick="closeDevModal()" class="px-4 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-300 text-sm font-semibold">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- التذييل (Footer) -->
+    <footer class="border-t border-gray-800/80 py-5 mt-12 text-center text-xs text-gray-500">
+        <p>منصة الأكواد التعليمية التفاعلية &copy; 2026 — مصممة لتعلم البرمجة وإدارة الاشتراكات بكفاءة وأمان.</p>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- منطق التطبيق وإدارة البيانات (JavaScript) -->
+    <!-- ===================================================================== -->
+    <script>
+        // مفاتيح التخزين المحلي في المتصفح (localStorage)
+        const STORAGE_KEYS = {
+            PROJECTS: 'edu_platform_projects_v2',
+            CODES: 'edu_platform_codes_v2',
+            EXCHANGE_RATE: 'edu_platform_iqd_rate_v2',
+            PAYMENT_INFO: 'edu_platform_payment_info_v2',
+            CURRENT_SESSION: 'edu_platform_active_session_v2',
+            DEV_UNLOCKED: 'edu_platform_dev_unlocked_v2'
+        };
+
+        // حالة التطبيق في الذاكرة
+        let state = {
+            projects: [],
+            codes: [],
+            exchangeRate: 1500,
+            paymentInfo: {
+                method: 'كي كارد (Qi Card)',
+                cardNumber: '7182 9401 5523 8810',
+                cardHolder: 'إدارة منصة الأكواد التعليمية',
+                note: 'أرسل صورة الوصل لاستلام كود التفعيل'
+            },
+            currentSession: null, // { code: string, fullName: string }
+            isDevMode: false,
+            activeProjectId: null
+        };
+
+        // بيانات تجريبية افتراضية عند تشغيل الموقع لأول مرة
+        function initDefaultData() {
+            // 1. سعر الصرف الافتراضي
+            const savedRate = localStorage.getItem(STORAGE_KEYS.EXCHANGE_RATE);
+            if (!savedRate) {
+                localStorage.setItem(STORAGE_KEYS.EXCHANGE_RATE, '1500');
+            }
+
+            // 2. بيانات بطاقة الدفع الافتراضية
+            if (!localStorage.getItem(STORAGE_KEYS.PAYMENT_INFO)) {
+                localStorage.setItem(STORAGE_KEYS.PAYMENT_INFO, JSON.stringify(state.paymentInfo));
+            }
+
+            // 3. دروس ومشاريع تعليمية افتراضية مع تنسيقات مخصصة
+            if (!localStorage.getItem(STORAGE_KEYS.PROJECTS)) {
+                const defaultProjects = [
+                    {
+                        id: 'proj-1',
+                        title: 'ساعة رقمية تفاعلية بتصميم نيون',
+                        titleStyle: { fontFamily: "'Cairo', sans-serif", fontSize: 20, color: '#38bdf8' },
+                        description: 'مشروع تعليمي يوضح كيفية استخدام دالة setInterval في JavaScript وتنسيق الوقت والتاريخ باللغة العربية مع تصميم CSS حديث.',
+                        code: `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<style>
+  body { margin: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; background: #0f172a; color: #38bdf8; font-family: Tahoma, sans-serif; }
+  .clock { font-size: 4rem; font-weight: bold; text-shadow: 0 0 20px rgba(56, 189, 248, 0.7); background: #1e293b; padding: 20px 40px; border-radius: 20px; border: 2px solid #38bdf8; }
+  .date { margin-top: 15px; font-size: 1.2rem; color: #94a3b8; }
+</style>
+</head>
+<body>
+  <div class="clock" id="clock">00:00:00</div>
+  <div class="date" id="date">جاري التحميل...</div>
+  <script>
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clock').textContent = now.toLocaleTimeString('en-US', { hour12: true });
+      document.getElementById('date').textContent = now.toLocaleDateString('ar-IQ', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+  <\/script>
+</body>
+</html>`
+                    },
+                    {
+                        id: 'proj-2',
+                        title: 'تطبيق قائمة المهام اليومية (To-Do List)',
+                        titleStyle: { fontFamily: "'Tajawal', sans-serif", fontSize: 20, color: '#34d399' },
+                        description: 'تطبيق عملي لتعلم التعامل مع عناصر DOM وإضافة وحذف المهام التفاعلية باستخدام JavaScript النقي.',
+                        code: `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<style>
+  body { font-family: Tahoma, sans-serif; background: #f1f5f9; display: flex; justify-content: center; padding: 40px; }
+  .app { background: white; padding: 25px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+  h2 { margin-top: 0; color: #1e293b; }
+  .input-group { display: flex; gap: 8px; margin-bottom: 20px; }
+  input { flex: 1; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
+  button { background: #2563eb; color: white; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+  ul { list-style: none; padding: 0; }
+  li { background: #f8fafc; padding: 10px 14px; border-radius: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #e2e8f0; }
+  .del { background: #ef4444; padding: 4px 10px; font-size: 12px; }
+</style>
+</head>
+<body>
+  <div class="app">
+    <h2>مهامي الدراسية</h2>
+    <div class="input-group">
+      <input type="text" id="taskInput" placeholder="أضف مهمة جديدة...">
+      <button onclick="addTask()">إضافة</button>
+    </div>
+    <ul id="taskList">
+      <li>مراجعة أساسيات HTML & CSS <button class="del" onclick="this.parentElement.remove()">حذف</button></li>
+    </ul>
+  </div>
+  <script>
+    function addTask() {
+      const input = document.getElementById('taskInput');
+      if (!input.value.trim()) return;
+      const li = document.createElement('li');
+      li.innerHTML = input.value + ' <button class="del" onclick="this.parentElement.remove()">حذف</button>';
+      document.getElementById('taskList').appendChild(li);
+      input.value = '';
+    }
+  <\/script>
+</body>
+</html>`
+                    },
+                    {
+                        id: 'proj-3',
+                        title: 'محول العملات الذكي (دولار / دينار عراقي)',
+                        titleStyle: { fontFamily: "'Changa', sans-serif", fontSize: 19, color: '#fbbf24' },
+                        description: 'نموذج تطبيقي لربط المدخلات الرقمية بالعمليات الحسابية الفورية في JavaScript.',
+                        code: `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<style>
+  body { font-family: Tahoma, sans-serif; background: #064e3b; color: white; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+  .card { background: #065f46; padding: 30px; border-radius: 20px; width: 320px; text-align: center; box-shadow: 0 15px 30px rgba(0,0,0,0.3); }
+  input { width: 90%; padding: 12px; margin: 15px 0; border-radius: 10px; border: none; font-size: 1.2rem; text-align: center; }
+  .res { font-size: 1.5rem; font-weight: bold; color: #34d399; margin-top: 10px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h3>محول الدولار إلى الدينار</h3>
+    <p>سعر الصرف: 1500 د.ع</p>
+    <input type="number" id="usd" value="10" oninput="calc()" placeholder="المبلغ بالدولار">
+    <div class="res" id="iqd">15,000 دينار عراقي</div>
+  </div>
+  <script>
+    function calc() {
+      const val = parseFloat(document.getElementById('usd').value) || 0;
+      document.getElementById('iqd').textContent = (val * 1500).toLocaleString() + ' دينار عراقي';
+    }
+  <\/script>
+</body>
+</html>`
+                    }
+                ];
+                localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(defaultProjects));
+            }
+
+            // 4. رموز تفعيل ومشتركين تجريبيين لتوضيح آلية العمل فوراً
+            if (!localStorage.getItem(STORAGE_KEYS.CODES)) {
+                const now = Date.now();
+                const dayMs = 24 * 60 * 60 * 1000;
+
+                const defaultCodes = [
+                    {
+                        code: 'VIP-365D-9A8B7C6D5E4F3A2B',
+                        plan: 'yearly',
+                        durationDays: 365,
+                        usdPrice: 20,
+                        paidIqdAtActivation: 30000,
+                        isUsed: true,
+                        assignedTo: 'أحمد كريم جاسم',
+                        activatedAt: now - (12 * dayMs),
+                        expiresAt: now + (353 * dayMs),
+                        isBanned: false
+                    },
+                    {
+                        code: 'VIP-30D-4F1E9D8C7B6A5012',
+                        plan: 'monthly',
+                        durationDays: 30,
+                        usdPrice: 3,
+                        paidIqdAtActivation: 4500,
+                        isUsed: true,
+                        assignedTo: 'سارة علي محمود',
+                        activatedAt: now - (5 * dayMs),
+                        expiresAt: now + (25 * dayMs),
+                        isBanned: false
+                    },
+                    {
+                        code: 'VIP-30D-DEMO2026IRAQ99',
+                        plan: 'monthly',
+                        durationDays: 30,
+                        usdPrice: 3,
+                        paidIqdAtActivation: null,
+                        isUsed: false,
+                        assignedTo: null,
+                        activatedAt: null,
+                        expiresAt: null,
+                        isBanned: false
+                    },
+                    {
+                        code: 'VIP-365D-YEAR2026IRAQ88',
+                        plan: 'yearly',
+                        durationDays: 365,
+                        usdPrice: 20,
+                        paidIqdAtActivation: null,
+                        isUsed: false,
+                        assignedTo: null,
+                        activatedAt: null,
+                        expiresAt: null,
+                        isBanned: false
+                    }
+                ];
+                localStorage.setItem(STORAGE_KEYS.CODES, JSON.stringify(defaultCodes));
+            }
+        }
+
+        // تحميل البيانات من localStorage إلى الذاكرة
+        function loadState() {
+            initDefaultData();
+            state.projects = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROJECTS) || '[]');
+            state.codes = JSON.parse(localStorage.getItem(STORAGE_KEYS.CODES) || '[]');
+            state.exchangeRate = parseFloat(localStorage.getItem(STORAGE_KEYS.EXCHANGE_RATE) || '1500');
+            
+            const savedPayment = localStorage.getItem(STORAGE_KEYS.PAYMENT_INFO);
+            if (savedPayment) {
+                state.paymentInfo = JSON.parse(savedPayment);
+            }
+
+            const savedSession = localStorage.getItem(STORAGE_KEYS.CURRENT_SESSION);
+            state.currentSession = savedSession ? JSON.parse(savedSession) : null;
+            
+            state.isDevMode = sessionStorage.getItem(STORAGE_KEYS.DEV_UNLOCKED) === 'true';
+        }
+
+        // حفظ التغييرات في localStorage
+        function saveProjects() {
+            localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(state.projects));
+        }
+
+        function saveCodes() {
+            localStorage.setItem(STORAGE_KEYS.CODES, JSON.stringify(state.codes));
+        }
+
+        // التحقق مما إذا كان المستخدم الحالي يملك صلاحية الوصول للأكواد
+        function hasValidAccess() {
+            if (state.isDevMode) return true;
+            if (!state.currentSession) return false;
+
+            const record = state.codes.find(c => c.code === state.currentSession.code);
+            if (!record) return false;
+            if (record.isBanned) return false;
+            if (record.assignedTo !== state.currentSession.fullName) return false;
+            if (Date.now() > record.expiresAt) return false;
+
+            return true;
+        }
+
+        // حساب الأيام المتبقية لاشتراك معين
+        function getRemainingDays(expiresAt) {
+            if (!expiresAt) return 0;
+            const diff = expiresAt - Date.now();
+            if (diff <= 0) return 0;
+            return Math.ceil(diff / (1000 * 60 * 60 * 24));
+        }
+
+        // إخفاء جزء من كود التفعيل للخصوصية في الجدول العام
+        function maskActivationCode(code) {
+            if (!code || code.length < 10) return '****';
+            return code.substring(0, 8) + '****' + code.substring(code.length - 4);
+        }
+
+        // نظام الإشعارات المنبثقة (Toast)
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-emerald-950/95 border-emerald-500 text-emerald-200',
+                error: 'bg-red-950/95 border-red-500 text-red-200',
+                warning: 'bg-amber-950/95 border-amber-500 text-amber-200',
+                info: 'bg-blue-950/95 border-blue-500 text-blue-200'
+            };
+
+            const icons = {
+                success: 'check-circle',
+                error: 'alert-octagon',
+                warning: 'alert-triangle',
+                info: 'info'
+            };
+
+            toast.className = `toast-enter pointer-events-auto p-4 rounded-xl border shadow-2xl flex items-center gap-3 ${colors[type] || colors.info}`;
+            toast.innerHTML = `
+                <i data-lucide="${icons[type]}" class="w-5 h-5 shrink-0"></i>
+                <span class="text-sm font-semibold leading-snug">${message}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(-20px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // التنقل بين الأقسام الرئيسية
+        function switchTab(tabName) {
+            // إخفاء جميع الأقسام
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            // إظهار القسم المطلوب
+            document.getElementById(`section-${tabName}`).classList.remove('hidden');
+
+            // تحديث أزرار التنقل
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600/20', 'text-blue-400', 'border', 'border-blue-500/30');
+                if (btn.id !== 'nav-developer') {
+                    btn.classList.add('text-gray-300');
+                }
+            });
+
+            const activeBtn = document.getElementById(`nav-${tabName}`);
+            if (activeBtn && tabName !== 'developer') {
+                activeBtn.classList.remove('text-gray-300');
+                activeBtn.classList.add('bg-blue-600/20', 'text-blue-400', 'border', 'border-blue-500/30');
+            }
+
+            // تحديث المحتوى حسب القسم
+            renderAll();
+        }
+
+        // =====================================================================
+        // منطق وضع المطور (Developer Mode)
+        // =====================================================================
+        function handleDevNavClick() {
+            if (state.isDevMode) {
+                switchTab('developer');
+            } else {
+                const modal = document.getElementById('dev-auth-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                document.getElementById('dev-passcode-input').value = '';
+                document.getElementById('dev-passcode-input').focus();
+            }
+        }
+
+        function closeDevModal() {
+            const modal = document.getElementById('dev-auth-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function verifyDeveloperPasscode(e) {
+            e.preventDefault();
+            const input = document.getElementById('dev-passcode-input').value.trim();
+            if (input === DEVELOPER_PASSCODE) {
+                state.isDevMode = true;
+                sessionStorage.setItem(STORAGE_KEYS.DEV_UNLOCKED, 'true');
+                closeDevModal();
+                showToast('تم التحقق بنجاح! مرحباً بك في وضع المطور.', 'success');
+                switchTab('developer');
+            } else {
+                showToast('رمز الدخول غير صحيح! يرجى التحقق من الرمز في رأس الكود.', 'error');
+            }
+        }
+
+        function exitDeveloperMode() {
+            state.isDevMode = false;
+            sessionStorage.removeItem(STORAGE_KEYS.DEV_UNLOCKED);
+            showToast('تم الخروج من وضع المطور وقفل لوحة التحكم.', 'info');
+            switchTab('showcase');
+        }
+
+        // توليد كود تفعيل عشوائي طويل ومعقد
+        function generateSecureActivationCode() {
+            const plan = document.getElementById('dev-plan-select').value;
+            const prefix = plan === 'yearly' ? 'VIP-365D-' : 'VIP-30D-';
+            
+            // توليد سلسلة سداسية عشرية عشوائية بطول 20 حرفاً باستخدام Web Crypto API
+            const array = new Uint8Array(10);
+            window.crypto.getRandomValues(array);
+            const randomHex = Array.from(array, byte => byte.toString(16).padStart(2, '0')).join('').toUpperCase();
+            
+            const fullCode = prefix + randomHex;
+
+            const newCodeObj = {
+                code: fullCode,
+                plan: plan,
+                durationDays: plan === 'yearly' ? 365 : 30,
+                usdPrice: plan === 'yearly' ? 20 : 3,
+                isUsed: false,
+                assignedTo: null,
+                activatedAt: null,
+                expiresAt: null,
+                isBanned: false
+            };
+
+            state.codes.unshift(newCodeObj);
+            saveCodes();
+
+            document.getElementById('generated-code-box').classList.remove('hidden');
+            document.getElementById('newly-generated-code').textContent = fullCode;
+            
+            showToast('تم توليد كود تفعيل عشوائي طويل بنجاح!', 'success');
+            renderDeveloperPanel();
+        }
+
+        function copyNewlyGeneratedCode() {
+            const code = document.getElementById('newly-generated-code').textContent;
+            copyTextToClipboard(code, 'تم نسخ كود التفعيل! يمكنك إرساله للمشترك الآن.');
+        }
+
+        // تحديث سعر صرف الدولار مقابل الدينار العراقي
+        function updateExchangeRate() {
+            const newRate = parseFloat(document.getElementById('dev-exchange-input').value);
+            if (!newRate || newRate <= 0) {
+                showToast('يرجى إدخال سعر صرف صحيح أكبر من الصفر.', 'error');
+                return;
+            }
+            state.exchangeRate = newRate;
+            localStorage.setItem(STORAGE_KEYS.EXCHANGE_RATE, newRate.toString());
+            showToast(`تم تحديث سعر الصرف إلى ${newRate.toLocaleString()} دينار عراقي لكل دولار.`, 'success');
+            renderAll();
+        }
+
+        // حفظ وتحديث بيانات بطاقة كي كارد والدفع الإلكتروني
+        function savePaymentSettings(e) {
+            e.preventDefault();
+            state.paymentInfo = {
+                method: document.getElementById('dev-payment-method').value.trim(),
+                cardNumber: document.getElementById('dev-card-number').value.trim(),
+                cardHolder: document.getElementById('dev-card-holder').value.trim(),
+                note: document.getElementById('dev-payment-note').value.trim()
+            };
+            localStorage.setItem(STORAGE_KEYS.PAYMENT_INFO, JSON.stringify(state.paymentInfo));
+            showToast('تم تحديث رقم البطاقة وطريقة الدفع الإلكتروني بنجاح! ستظهر التغييرات فوراً للمشتركين.', 'success');
+            renderAll();
+        }
+
+        function copyPaymentCardNumber() {
+            copyTextToClipboard(state.paymentInfo.cardNumber, 'تم نسخ رقم البطاقة / المحفظة بنجاح!');
+        }
+
+        // أدوات المعاينة الحية وتخصيص عنوان الدرس في وضع المطور
+        function updateTitleLivePreview() {
+            const titleVal = document.getElementById('proj-title').value.trim() || 'معاينة عنوان الدرس بالتنسيق المختار';
+            const font = document.getElementById('proj-title-font').value;
+            const size = document.getElementById('proj-title-size').value;
+            const color = document.getElementById('proj-title-color').value;
+
+            document.getElementById('proj-size-label').textContent = size;
+            const previewEl = document.getElementById('proj-title-live-preview');
+            previewEl.textContent = titleVal;
+            previewEl.style.fontFamily = font;
+            previewEl.style.fontSize = size + 'px';
+            previewEl.style.color = color;
+        }
+
+        function setQuickTitleColor(hexColor) {
+            document.getElementById('proj-title-color').value = hexColor;
+            updateTitleLivePreview();
+        }
+
+        // إضافة أو تعديل مشروع/درس في واجهة العرض
+        function handleSaveProject(e) {
+            e.preventDefault();
+            const editId = document.getElementById('edit-proj-id').value;
+            const title = document.getElementById('proj-title').value.trim();
+            const description = document.getElementById('proj-desc').value.trim();
+            const code = document.getElementById('proj-code').value.trim();
+            const titleStyle = {
+                fontFamily: document.getElementById('proj-title-font').value,
+                fontSize: parseInt(document.getElementById('proj-title-size').value, 10) || 20,
+                color: document.getElementById('proj-title-color').value || '#60a5fa'
+            };
+
+            if (!title || !description || !code) return;
+
+            if (editId) {
+                const idx = state.projects.findIndex(p => p.id === editId);
+                if (idx !== -1) {
+                    state.projects[idx] = { ...state.projects[idx], title, titleStyle, description, code };
+                    showToast('تم حفظ تعديلات الدرس وتنسيق العنوان بنجاح!', 'success');
+                }
+            } else {
+                const newProj = {
+                    id: 'proj-' + Date.now(),
+                    title,
+                    titleStyle,
+                    description,
+                    code
+                };
+                state.projects.unshift(newProj);
+                showToast('تم نشر الدرس الجديد بتنسيقه المخصص في واجهة العرض!', 'success');
+            }
+
+            saveProjects();
+            resetProjectForm();
+            renderAll();
+        }
+
+        function editProjectInDev(id) {
+            const proj = state.projects.find(p => p.id === id);
+            if (!proj) return;
+
+            const style = proj.titleStyle || { fontFamily: "'Cairo', sans-serif", fontSize: 20, color: '#60a5fa' };
+            document.getElementById('edit-proj-id').value = proj.id;
+            document.getElementById('proj-title').value = proj.title;
+            document.getElementById('proj-desc').value = proj.description;
+            document.getElementById('proj-code').value = proj.code;
+            document.getElementById('proj-title-font').value = style.fontFamily;
+            document.getElementById('proj-title-size').value = style.fontSize;
+            document.getElementById('proj-title-color').value = style.color;
+
+            document.getElementById('project-form-heading').innerHTML = `
+                <i data-lucide="edit-3" class="text-amber-400 w-5 h-5"></i>
+                تعديل الدرس: ${proj.title}
+            `;
+            document.getElementById('proj-submit-btn').innerHTML = `
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span>حفظ التعديلات على الدرس</span>
+            `;
+            document.getElementById('cancel-edit-proj-btn').classList.remove('hidden');
+
+            updateTitleLivePreview();
+            lucide.createIcons();
+            document.getElementById('add-project-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function resetProjectForm() {
+            document.getElementById('add-project-form').reset();
+            document.getElementById('edit-proj-id').value = '';
+            document.getElementById('proj-title-font').value = "'Cairo', sans-serif";
+            document.getElementById('proj-title-size').value = 20;
+            document.getElementById('proj-title-color').value = '#60a5fa';
+            document.getElementById('project-form-heading').innerHTML = `
+                <i data-lucide="palette" class="text-blue-400 w-5 h-5"></i>
+                إضافة وتخصيص درس / مادة جديدة في واجهة العرض
+            `;
+            document.getElementById('proj-submit-btn').innerHTML = `
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span>نشر الدرس في واجهة العرض</span>
+            `;
+            document.getElementById('cancel-edit-proj-btn').classList.add('hidden');
+            updateTitleLivePreview();
+            lucide.createIcons();
+        }
+
+        function deleteProject(id) {
+            state.projects = state.projects.filter(p => p.id !== id);
+            saveProjects();
+            if (state.activeProjectId === id) {
+                closeWorkspace();
+            }
+            if (document.getElementById('edit-proj-id').value === id) {
+                resetProjectForm();
+            }
+            showToast('تم حذف الدرس من واجهة العرض.', 'warning');
+            renderAll();
+        }
+
+        // حظر مستخدم وإنهاء اشتراكه فوراً
+        function toggleBanSubscriber(codeStr) {
+            const record = state.codes.find(c => c.code === codeStr);
+            if (!record) return;
+
+            record.isBanned = !record.isBanned;
+            if (record.isBanned) {
+                // إنهاء الاشتراك فوراً عبر تصفير وقت الانتهاء
+                record.expiresAt = Date.now();
+                showToast(`تم حظر المشترك (${record.assignedTo}) وإنهاء اشتراكه فوراً!`, 'error');
+            } else {
+                showToast(`تم رفع الحظر عن الكود (${record.code}). يمكن تجديده بكود جديد.`, 'info');
+            }
+
+            saveCodes();
+            renderAll();
+        }
+
+        function deleteCodeRecord(codeStr) {
+            state.codes = state.codes.filter(c => c.code !== codeStr);
+            saveCodes();
+            showToast('تم حذف سجل الكود نهائياً.', 'warning');
+            renderAll();
+        }
+
+        // =====================================================================
+        // منطق تسجيل وتفعيل المشتركين
+        // =====================================================================
+        function selectPlanRadio(planValue) {
+            const radio = document.querySelector(`input[name="sub-plan-choice"][value="${planValue}"]`);
+            if (radio) {
+                radio.checked = true;
+                syncPlanSelectionUI();
+            }
+        }
+
+        function syncPlanSelectionUI() {
+            const selectedPlan = document.querySelector('input[name="sub-plan-choice"]:checked')?.value || 'monthly';
+            const monthlyCard = document.getElementById('plan-card-monthly');
+            const yearlyCard = document.getElementById('plan-card-yearly');
+
+            if (selectedPlan === 'monthly') {
+                monthlyCard.classList.add('border-2', 'border-blue-500/60');
+                monthlyCard.classList.remove('border', 'border-gray-800');
+                yearlyCard.classList.remove('border-2', 'border-emerald-500/60');
+                yearlyCard.classList.add('border', 'border-gray-800');
+            } else {
+                yearlyCard.classList.add('border-2', 'border-emerald-500/60');
+                yearlyCard.classList.remove('border', 'border-gray-800');
+                monthlyCard.classList.remove('border-2', 'border-blue-500/60');
+                monthlyCard.classList.add('border', 'border-gray-800');
+            }
+        }
+
+        function handleSubscriberActivation(e) {
+            e.preventDefault();
+            const selectedPlan = document.querySelector('input[name="sub-plan-choice"]:checked')?.value || 'monthly';
+            const fullName = document.getElementById('sub-fullname').value.trim();
+            const codeInput = document.getElementById('sub-code').value.trim();
+
+            // التحقق من الاسم الثلاثي (على الأقل كلمتين أو ثلاث)
+            if (fullName.split(/\s+/).length < 2) {
+                showToast('يرجى إدخال الاسم الثلاثي الكامل بشكل صحيح.', 'warning');
+                return;
+            }
+
+            const record = state.codes.find(c => c.code === codeInput);
+
+            if (!record) {
+                showToast('كود التفعيل غير صحيح أو غير موجود في النظام!', 'error');
+                return;
+            }
+
+            if (record.isBanned) {
+                showToast('عذراً! هذا الكود محظور من قبل إدارة المنصة وتم إنهاء اشتراكه.', 'error');
+                return;
+            }
+
+            // التحقق من تطابق نوع الباقة المختارة مع نوع كود التفعيل
+            if (record.plan !== selectedPlan) {
+                const codePlanArabic = record.plan === 'yearly' ? 'السنوي ($20)' : 'الشهري ($3)';
+                const chosenPlanArabic = selectedPlan === 'yearly' ? 'السنوي ($20)' : 'الشهري ($3)';
+                showToast(`تنبيه: هذا الكود مخصص للاشتراك ${codePlanArabic} وليس للاشتراك ${chosenPlanArabic}! يرجى اختيار الباقة المطابقة للكود.`, 'warning');
+                selectPlanRadio(record.plan);
+                return;
+            }
+
+            // الحالة 1: الكود مستخدم مسبقاً
+            if (record.isUsed) {
+                // التحقق مما إذا كان نفس الشخص يحاول الدخول مجدداً
+                if (record.assignedTo === fullName) {
+                    if (Date.now() > record.expiresAt) {
+                        showToast('لقد انتهت مدة صلاحية هذا الاشتراك. يرجى الحصول على كود جديد.', 'warning');
+                        return;
+                    }
+                    // تسجيل الدخول بنجاح لنفس المشترك
+                    state.currentSession = { code: record.code, fullName: record.assignedTo };
+                    localStorage.setItem(STORAGE_KEYS.CURRENT_SESSION, JSON.stringify(state.currentSession));
+                    showToast(`أهلاً بعودتك يا ${fullName}! تم فتح جميع الدروس والأكواد.`, 'success');
+                    switchTab('showcase');
+                    return;
+                } else {
+                    // منع تنقل الاشتراكات بين الأشخاص
+                    showToast('مرفوض! هذا الكود مفعّل ومرتبط بمشترك آخر ولا يمكن نقله.', 'error');
+                    return;
+                }
+            }
+
+            // الحالة 2: الكود جديد وصالح للتفعيل لأول مرة
+            const now = Date.now();
+            const durationMs = record.durationDays * 24 * 60 * 60 * 1000;
+
+            record.isUsed = true;
+            record.assignedTo = fullName;
+            record.activatedAt = now;
+            record.expiresAt = now + durationMs;
+            record.paidIqdAtActivation = record.usdPrice * state.exchangeRate;
+
+            saveCodes();
+
+            state.currentSession = { code: record.code, fullName: fullName };
+            localStorage.setItem(STORAGE_KEYS.CURRENT_SESSION, JSON.stringify(state.currentSession));
+
+            const planLabel = record.plan === 'yearly' ? 'سنوي ($20)' : 'شهري ($3)';
+            document.getElementById('activation-form').reset();
+            selectPlanRadio('monthly');
+            showToast(`تم تفعيل اشتراكك (${planLabel}) بنجاح لمدة ${record.durationDays} يوماً!`, 'success');
+            switchTab('showcase');
+        }
+
+        function logoutSubscriber() {
+            state.currentSession = null;
+            localStorage.removeItem(STORAGE_KEYS.CURRENT_SESSION);
+            showToast('تم تسجيل الخروج من حساب المشترك.', 'info');
+            renderAll();
+        }
+
+        // =====================================================================
+        // منطق واجهة العرض والمعاينة الحية (Live Showcase)
+        // =====================================================================
+        function openProjectWorkspace(projectId) {
+            if (!hasValidAccess()) {
+                showToast('عذراً! يجب تسجيل اسمك الثلاثي وكود تفعيل نشط لمشاهدة وتشغيل هذا الدرس.', 'warning');
+                switchTab('activate');
+                return;
+            }
+
+            const project = state.projects.find(p => p.id === projectId);
+            if (!project) return;
+
+            state.activeProjectId = projectId;
+            const workspace = document.getElementById('live-workspace');
+            workspace.classList.remove('hidden');
+
+            const style = project.titleStyle || { fontFamily: "'Cairo', sans-serif", fontSize: 20, color: '#ffffff' };
+            const wsTitle = document.getElementById('workspace-title');
+            wsTitle.textContent = project.title;
+            wsTitle.style.fontFamily = style.fontFamily;
+            wsTitle.style.fontSize = style.fontSize + 'px';
+            wsTitle.style.color = style.color;
+
+            document.getElementById('workspace-desc').textContent = project.description;
+            document.getElementById('live-iframe').srcdoc = project.code;
+            document.getElementById('workspace-code-display').textContent = project.code;
+
+            setWorkspaceMode('preview');
+            workspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function setWorkspaceMode(mode) {
+            const previewContainer = document.getElementById('workspace-preview-container');
+            const codeContainer = document.getElementById('workspace-code-container');
+            const btnPreview = document.getElementById('btn-mode-preview');
+            const btnCode = document.getElementById('btn-mode-code');
+
+            if (mode === 'preview') {
+                previewContainer.classList.remove('hidden');
+                codeContainer.classList.add('hidden');
+                btnPreview.className = 'px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-blue-600 text-white flex items-center gap-1.5 transition-all';
+                btnCode.className = 'px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-gray-800 text-gray-300 hover:bg-gray-700 flex items-center gap-1.5 transition-all';
+            } else {
+                previewContainer.classList.add('hidden');
+                codeContainer.classList.remove('hidden');
+                btnCode.className = 'px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-emerald-600 text-white flex items-center gap-1.5 transition-all';
+                btnPreview.className = 'px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-gray-800 text-gray-300 hover:bg-gray-700 flex items-center gap-1.5 transition-all';
+            }
+        }
+
+        function closeWorkspace() {
+            state.activeProjectId = null;
+            document.getElementById('live-workspace').classList.add('hidden');
+            document.getElementById('live-iframe').srcdoc = '';
+        }
+
+        function copyWorkspaceCode() {
+            const code = document.getElementById('workspace-code-display').textContent;
+            copyTextToClipboard(code, 'تم نسخ الكود المصدري للمشروع إلى الحافظة!');
+        }
+
+        // أداة نسخ متوافقة مع جميع المتصفحات والـ iframes
+        function copyTextToClipboard(text, successMsg) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.left = "-9999px";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg, 'success');
+            } catch (err) {
+                showToast('تعذر النسخ التلقائي، يرجى النسخ يدوياً.', 'error');
+            }
+            document.body.removeChild(textArea);
+        }
+
+        // =====================================================================
+        // دوال تحديث الواجهة الرسومية (Rendering)
+        // =====================================================================
+        function renderAll() {
+            const accessGranted = hasValidAccess();
+
+            // 1. تحديث شارة الجلسة في الشريط العلوي
+            const sessionBadge = document.getElementById('session-badge');
+            if (state.isDevMode) {
+                sessionBadge.innerHTML = `
+                    <span class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold flex items-center gap-1.5">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                        وضع المطور نشط
+                    </span>
+                `;
+            } else if (accessGranted && state.currentSession) {
+                const record = state.codes.find(c => c.code === state.currentSession.code);
+                const daysLeft = getRemainingDays(record.expiresAt);
+                const planTag = record.plan === 'yearly' ? 'سنوي $20' : 'شهري $3';
+                sessionBadge.innerHTML = `
+                    <div class="flex items-center gap-2 bg-emerald-500/15 border border-emerald-500/30 px-3 py-1.5 rounded-xl">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span class="text-xs font-bold text-emerald-300">${state.currentSession.fullName}</span>
+                        <span class="text-[11px] bg-blue-500/20 text-blue-300 px-1.5 py-0.5 rounded font-bold">${planTag}</span>
+                        <span class="text-[11px] bg-emerald-500/20 text-emerald-200 px-1.5 py-0.5 rounded">${daysLeft} يوم</span>
+                    </div>
+                `;
+            } else {
+                sessionBadge.innerHTML = `
+                    <button onclick="switchTab('activate')" class="px-3 py-1.5 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-300 text-xs font-semibold flex items-center gap-1.5 transition-all">
+                        <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-400"></i>
+                        <span>غير مشترك (دخول)</span>
+                    </button>
+                `;
+            }
+
+            // 2. تحديث الأسعار بالدينار العراقي بناءً على سعر الصرف
+            const monthlyIQD = (3 * state.exchangeRate).toLocaleString();
+            const yearlyIQD = (20 * state.exchangeRate).toLocaleString();
+            document.getElementById('display-exchange-rate').textContent = state.exchangeRate.toLocaleString();
+            document.getElementById('monthly-iqd-price').textContent = monthlyIQD;
+            document.getElementById('yearly-iqd-price').textContent = yearlyIQD;
+            document.getElementById('radio-monthly-iqd').textContent = monthlyIQD;
+            document.getElementById('radio-yearly-iqd').textContent = yearlyIQD;
+
+            // تحديث بطاقة الدفع الإلكتروني في واجهة التسجيل
+            document.getElementById('public-payment-method').textContent = state.paymentInfo.method;
+            document.getElementById('public-card-number').textContent = state.paymentInfo.cardNumber;
+            document.getElementById('public-card-holder').textContent = state.paymentInfo.cardHolder;
+            document.getElementById('public-payment-note').textContent = state.paymentInfo.note;
+
+            // تحديث بطاقة المشترك النشط في تبويب التفعيل
+            const activeUserCard = document.getElementById('active-user-card');
+            if (accessGranted && state.currentSession && !state.isDevMode) {
+                const record = state.codes.find(c => c.code === state.currentSession.code);
+                const paidIqd = (record.paidIqdAtActivation || (record.usdPrice * state.exchangeRate)).toLocaleString();
+                activeUserCard.classList.remove('hidden');
+                document.getElementById('current-sub-name').textContent = state.currentSession.fullName;
+                document.getElementById('current-sub-plan').textContent = record.plan === 'yearly' ? 'اشتراك سنوي (365 يوم)' : 'اشتراك شهري (30 يوم)';
+                document.getElementById('current-sub-code').textContent = record.code;
+                document.getElementById('current-sub-paid').textContent = `$${record.usdPrice} (${paidIqd} د.ع)`;
+                document.getElementById('current-sub-days').textContent = getRemainingDays(record.expiresAt);
+            } else {
+                activeUserCard.classList.add('hidden');
+            }
+
+            // 3. عرض المشاريع في واجهة العرض
+            renderShowcaseProjects(accessGranted);
+
+            // 4. عرض جدول معلومات الاشتراكات
+            renderSubscriptionsTable();
+
+            // 5. تحديث لوحة المطور إذا كانت مفتوحة
+            if (state.isDevMode) {
+                renderDeveloperPanel();
+            }
+
+            lucide.createIcons();
+        }
+
+        function renderShowcaseProjects(accessGranted) {
+            const banner = document.getElementById('showcase-access-banner');
+            if (accessGranted) {
+                banner.classList.add('hidden');
+            } else {
+                banner.classList.remove('hidden');
+            }
+
+            document.getElementById('projects-count').textContent = state.projects.length;
+            const grid = document.getElementById('projects-grid');
+
+            if (state.projects.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 text-gray-500">لا توجد دروس أو مشاريع مضافة حالياً.</div>`;
+                return;
+            }
+
+            grid.innerHTML = state.projects.map(proj => {
+                const style = proj.titleStyle || { fontFamily: "'Cairo', sans-serif", fontSize: 18, color: '#ffffff' };
+                return `
+                <div class="glass-panel rounded-2xl p-5 border border-gray-800 hover:border-blue-500/40 transition-all flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="p-2.5 rounded-xl bg-blue-500/10 text-blue-400 group-hover:bg-blue-500 group-hover:text-white transition-all">
+                                <i data-lucide="globe" class="w-5 h-5"></i>
+                            </span>
+                            <span class="text-xs px-2.5 py-1 rounded-full ${accessGranted ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-400'} font-semibold">
+                                ${accessGranted ? 'متاح للتشغيل' : 'يتطلب اشتراك'}
+                            </span>
+                        </div>
+                        <h3 style="font-family: ${style.fontFamily}; font-size: ${style.fontSize}px; color: ${style.color};" class="font-bold mb-2 leading-snug transition-colors">${proj.title}</h3>
+                        <p class="text-sm text-gray-400 leading-relaxed mb-5 line-clamp-3">${proj.description}</p>
+                    </div>
+                    <button onclick="openProjectWorkspace('${proj.id}')" class="w-full py-2.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all ${accessGranted ? 'bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-600/20' : 'bg-gray-800 hover:bg-gray-700 text-gray-300'}">
+                        <i data-lucide="${accessGranted ? 'play-circle' : 'lock'}" class="w-4 h-4"></i>
+                        <span>${accessGranted ? 'تشغيل ومعاينة الدرس' : 'مقفل - فعّل اشتراكك'}</span>
+                    </button>
+                </div>
+            `}).join('');
+        }
+
+        function renderSubscriptionsTable() {
+            const usedCodes = state.codes.filter(c => c.isUsed);
+            const searchQuery = (document.getElementById('public-sub-search')?.value || '').trim().toLowerCase();
+
+            // تحديث الإحصائيات
+            let activeCount = 0;
+            let expiredCount = 0;
+            let bannedCount = 0;
+
+            usedCodes.forEach(c => {
+                if (c.isBanned) bannedCount++;
+                else if (Date.now() > c.expiresAt) expiredCount++;
+                else activeCount++;
+            });
+
+            document.getElementById('stat-total-subs').textContent = usedCodes.length;
+            document.getElementById('stat-active-subs').textContent = activeCount;
+            document.getElementById('stat-expired-subs').textContent = expiredCount;
+            document.getElementById('stat-banned-subs').textContent = bannedCount;
+
+            const filtered = usedCodes.filter(c => (c.assignedTo || '').toLowerCase().includes(searchQuery));
+            const tbody = document.getElementById('public-subscriptions-tbody');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-gray-500">لا توجد سجلات اشتراك مطابقة للبحث.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(sub => {
+                const daysLeft = sub.isBanned ? 0 : getRemainingDays(sub.expiresAt);
+                const iqdValue = (sub.paidIqdAtActivation || (sub.usdPrice * state.exchangeRate)).toLocaleString();
+                const dateStr = new Date(sub.activatedAt).toLocaleDateString('ar-IQ');
+
+                let statusBadge = '';
+                if (sub.isBanned) {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-red-500/20 text-red-400">🔴 محظور</span>`;
+                } else if (daysLeft <= 0) {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-400">🟡 منتهي</span>`;
+                } else {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400">🟢 نشط</span>`;
+                }
+
+                const planBadge = sub.plan === 'yearly'
+                    ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-bold">سنوي (365 يوم)</span>`
+                    : `<span class="px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-300 border border-blue-500/30 text-xs font-bold">شهري (30 يوم)</span>`;
+
+                return `
+                    <tr class="hover:bg-gray-800/40 transition-colors">
+                        <td class="py-3.5 px-4 font-bold text-white">${sub.assignedTo}</td>
+                        <td class="py-3.5 px-4 font-mono text-xs text-emerald-400" dir="ltr">${sub.code}</td>
+                        <td class="py-3.5 px-4">${planBadge}</td>
+                        <td class="py-3.5 px-4">
+                            <span class="font-bold text-white">$${sub.usdPrice}</span>
+                            <span class="text-xs text-emerald-400 block font-semibold">${iqdValue} دينار عراقي</span>
+                        </td>
+                        <td class="py-3.5 px-4 text-gray-400 text-xs">${dateStr}</td>
+                        <td class="py-3.5 px-4">
+                            <span class="font-extrabold text-base ${daysLeft > 5 ? 'text-emerald-400' : (daysLeft > 0 ? 'text-amber-400' : 'text-red-400')}">${daysLeft}</span>
+                            <span class="text-xs text-gray-400">يوم</span>
+                        </td>
+                        <td class="py-3.5 px-4">${statusBadge}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderDeveloperPanel() {
+            // تحديث حقول بطاقة الدفع وسعر الصرف في لوحة المطور
+            document.getElementById('dev-payment-method').value = state.paymentInfo.method;
+            document.getElementById('dev-card-number').value = state.paymentInfo.cardNumber;
+            document.getElementById('dev-card-holder').value = state.paymentInfo.cardHolder;
+            document.getElementById('dev-payment-note').value = state.paymentInfo.note;
+
+            document.getElementById('dev-exchange-input').value = state.exchangeRate;
+            document.getElementById('dev-preview-monthly').textContent = (3 * state.exchangeRate).toLocaleString();
+            document.getElementById('dev-preview-yearly').textContent = (20 * state.exchangeRate).toLocaleString();
+
+            // 1. قائمة الأكواد غير المستخدمة
+            const unusedCodes = state.codes.filter(c => !c.isUsed);
+            document.getElementById('unused-codes-count').textContent = unusedCodes.length;
+            const unusedList = document.getElementById('unused-codes-list');
+
+            if (unusedCodes.length === 0) {
+                unusedList.innerHTML = `<p class="text-xs text-gray-500">لا توجد رموز غير مستخدمة حالياً. قم بتوليد رمز جديد أعلاه.</p>`;
+            } else {
+                unusedList.innerHTML = unusedCodes.map(c => `
+                    <div class="flex items-center justify-between bg-gray-900/90 border border-gray-800 px-3 py-2 rounded-lg text-xs">
+                        <div class="flex items-center gap-2 overflow-x-auto">
+                            <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-bold shrink-0">${c.plan === 'yearly' ? 'سنوي $20' : 'شهري $3'}</span>
+                            <code class="font-mono text-emerald-400" dir="ltr">${c.code}</code>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="copyTextToClipboard('${c.code}', 'تم نسخ الكود!')" class="p-1.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-300" title="نسخ">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="deleteCodeRecord('${c.code}')" class="p-1.5 rounded bg-red-500/10 hover:bg-red-500/20 text-red-400" title="حذف">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // 2. قائمة الدروس والمشاريع لإدارتها وتعديل تنسيقها
+            const devProjList = document.getElementById('dev-projects-list');
+            if (state.projects.length === 0) {
+                devProjList.innerHTML = `<p class="col-span-full text-xs text-gray-500 py-3">لا توجد دروس منشورة حالياً. أضف درساً جديداً من النموذج أعلاه.</p>`;
+            } else {
+                devProjList.innerHTML = state.projects.map(p => {
+                    const style = p.titleStyle || { fontFamily: "'Cairo', sans-serif", fontSize: 16, color: '#ffffff' };
+                    return `
+                    <div id="dev-proj-card-${p.id}" class="flex items-center justify-between bg-gray-900 border border-gray-800 p-3 rounded-xl gap-2 transition-all">
+                        <span style="font-family: ${style.fontFamily}; color: ${style.color};" class="text-sm font-bold truncate pl-2">${p.title}</span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="editProjectInDev('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-blue-500/15 hover:bg-blue-500/25 text-blue-400 text-xs font-bold flex items-center gap-1" title="تعديل الدرس والتنسيق">
+                                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                                <span>تعديل</span>
+                            </button>
+                            <button type="button" onclick="deleteProject('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 text-xs font-bold flex items-center gap-1" title="حذف">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `}).join('');
+            }
+
+            // 3. جدول المشتركين الكامل مع أزرار الحظر الفوري
+            const usedCodes = state.codes.filter(c => c.isUsed);
+            const devTbody = document.getElementById('dev-subscribers-tbody');
+
+            if (usedCodes.length === 0) {
+                devTbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-gray-500">لا يوجد مشتركين مفعلين حتى الآن.</td></tr>`;
+            } else {
+                devTbody.innerHTML = usedCodes.map(sub => {
+                    const daysLeft = sub.isBanned ? 0 : getRemainingDays(sub.expiresAt);
+                    return `
+                        <tr class="hover:bg-gray-800/40 transition-all">
+                            <td class="py-3 px-4 font-bold text-white">${sub.assignedTo}</td>
+                            <td class="py-3 px-4 font-mono text-xs text-emerald-400 select-all" dir="ltr">${sub.code}</td>
+                            <td class="py-3 px-4 text-xs text-gray-300">${sub.plan === 'yearly' ? 'سنوي ($20)' : 'شهري ($3)'}</td>
+                            <td class="py-3 px-4 font-bold text-gray-200">${daysLeft} يوم</td>
+                            <td class="py-3 px-4">
+                                ${sub.isBanned 
+                                    ? '<span class="text-xs font-bold text-red-400">محظور ومطرود</span>' 
+                                    : (daysLeft > 0 ? '<span class="text-xs font-bold text-emerald-400">نشط</span>' : '<span class="text-xs font-bold text-amber-400">منتهي</span>')}
+                            </td>
+                            <td class="py-3 px-4 text-center">
+                                <div class="flex items-center justify-center gap-2">
+                                    <button type="button" onclick="toggleBanSubscriber('${sub.code}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${sub.isBanned ? 'bg-emerald-600/20 text-emerald-400 hover:bg-emerald-600/30' : 'bg-red-600 hover:bg-red-500 text-white shadow-lg shadow-red-600/20'}">
+                                        ${sub.isBanned ? 'رفع الحظر' : 'حظر وإنهاء الاشتراك فوراً'}
+                                    </button>
+                                    <button type="button" onclick="deleteCodeRecord('${sub.code}')" class="p-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-400" title="حذف السجل">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        }
+
+        // تشغيل التطبيق عند تحميل الصفحة
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            renderAll();
+        });
+    </script>
+</body>
+</html>
